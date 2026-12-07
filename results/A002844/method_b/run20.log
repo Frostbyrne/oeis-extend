@@ -1,0 +1,2 @@
+20 211486582
+nice -n 19 ./brute 20 20  891.43s user 6.69s system 91% cpu 16:23.00 total

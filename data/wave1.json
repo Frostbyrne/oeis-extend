@@ -1,0 +1,412 @@
+[
+ {
+  "id": "A077177",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(33) (offset 1, 33 terms in the data). There is no b-file and no extension note.",
+  "approach": "a(n) is the number of divisors d of s = A070826(n) (the product of the odd primes up to p_n, n-1 of them) with s < d^2 < 2s. Use meet-in-the-middle. Split the primes into two halves and list all subset products of each half (about 2^16-2^17 each at n=34-40). Sort one list by log, and for each element of the other list binary-search the window (log s/2 - log a, log s/2 + log2/2 - log a). Use long-double logs, and resolve any candidate within 1e-12 of a boundary with exact big-integer comparison of d^2 against s and 2s. This reaches n of 45-50 or more in minutes.",
+  "second_method": "Brute-force Gray-code enumeration of all 2^(n-1) divisors in C for n=34-36 (about 1e10-3e10 divisors, minutes to an hour), with exact checks at the boundaries. A different split of the primes in the MITM (e.g. interleaved instead of contiguous halves) gives a further check. Also reproduce all 33 known terms and the Mathematica one-liner for small n.",
+  "est_cost_next_term": "Seconds to minutes for a(34)-a(40). Brute-force verification of a(34) takes about 5-10 CPU-minutes.",
+  "risks": "Floating-point boundary errors, mitigated by the exact integer check. Off-by-one in the index or offset (the primes are p_2..p_n, which excludes 2). The sequence may have been extended on OEIS recently (unchecked because of the rate limit)."
+ },
+ {
+  "id": "A002766",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(36) (offset 1, 36 terms, from Sean Irvine 2014 via his Maple g.f.)",
+  "approach": "Use the g.f. in the entry: the coefficient of y^9 x^(n-1) in 1/(prod_{r>=0, 3<=t<=9} (1 - x^r y^t) * prod_{s>=1} (1 - x^s)), i.e. partitions of the bipartite number (n-1, 9) into parts (a,b) with b=0 or b>=3. A simple polynomial DP in Python reproduced all 36 terms exactly in under a second (checked), giving a(37)=1718367, a(38)=2123958, a(39)=2618129, a(40)=3218637. Hundreds of terms are trivial.",
+  "second_method": "Enumerate the qualifying vector partitions explicitly for moderate n with a recursive generator (parts in lexicographic order), or use an Euler-transform / log-exp series computation in PARI. Check against the scanned Cheema-Gupta table p.19.",
+  "est_cost_next_term": "Under 1 second",
+  "risks": "The g.f. is Irvine's interpretation of the Cheema-Gupta table. It matches the original printed terms, so extending it is consistent with the entry, but a reviewer might question whether the definition is right. The new terms are not intellectually significant."
+ },
+ {
+  "id": "A077644",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=11140086260 (data n=0..20; last extension 2014, based on Johansson's p(10^20)). No b-file.",
+  "approach": "You do not need p(10^n) exactly, only its number of digits. Compute floor(log10 T1(N))+1, where T1(N) = 2*sqrt(3)/(24N-1)*(1-1/mu)*e^mu with mu = pi*sqrt(24N-1)/6 is the leading Rademacher (k=1) term. Use 60-80 digit precision. The relative error from the tail is about exp(-mu/2), which is astronomically small, so the result is rigorous unless the fractional part of log10 is within 1e-40 of an integer. I ran a quick Decimal script and it reproduced a(0)..a(20) exactly. It gives a(21)=35228045955, a(22)=111400862779, a(23)=352280459736, a(24)=1114008627986, a(25)=3522804597567, with fractional parts 0.08, 0.21, 0.40, 0.66, 0.59, all well away from integer boundaries. Terms up to n of about 100 or more are trivial.",
+  "second_method": "Recompute independently with mpmath/Arb (arb_partitions_p or a 2-3 term Rademacher sum with Lehmer's explicit tail bound) in a different language. Also compute p(10^n) exactly with FLINT for n<=12 to check the digit counts.",
+  "est_cost_next_term": "Under a second for dozens of terms.",
+  "risks": "Editors may want a stated error-bound argument (cite Lehmer/Rademacher tail bounds). Make sure the fractional part is not near 0 or 1 for any reported term."
+ },
+ {
+  "id": "A141043",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(17)=123473176 (data n=1..17). The C program in the entry uses 32-bit int, which explains why it stopped there. No b-file.",
+  "approach": "Exact DP with big integers. The state is the last three values (x_{i-2}, x_{i-1}, x_i). The next value must exceed max(x_{i-1}, x_{i-2}), so 2D prefix sums handle the transitions. That is O(n^4) or better, so n up to about 150 takes seconds in Python. Paul Barry's conjectured closed form a(n) = Sum_k C(k,n-k)*C(2n-k,n) matches all 17 known terms (checked), and brute force matches n=1..7.",
+  "second_method": "Three independent methods: brute force over all sequences for n<=9 or 10, the DP, and Barry's binomial sum. If they agree to n=200, that also gives strong evidence for the conjecture.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "Low. The DP in the entry has a slightly odd form, so verify the definition carefully (the strict > constraints for i-2 and i-3). This may be an easy b-file contribution rather than anything substantial."
+ },
+ {
+  "id": "A006801",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(23)=1513003529 (data n=1..23, David Bevan 2011). No b-file in the local entry.",
+  "approach": "Use Bevan's recurrence from the %t line: a(n,k) = Sum_{j=k-1..n-k} (j-k+2)*a(n-k,j), with a(n) = Sum_k a(n,k), memoized with big integers. I ran it and it reproduces all 23 terms. Next terms: a(24)=4027400172, a(25)=10720366721, a(26)=28536092707, a(27)=75959024174. A b-file to n=1000 is easy.",
+  "second_method": "Brute-force enumeration of directed compact (directed, d-diagonally convex) site animals by growing fixed polyominoes and testing the property, for n<=16 or so. Also expand the rational/algebraic GF of Bhat et al. (1986) if it is available.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "Low. The recurrence is Bevan's (proved in his directed d-diagonally convex work). The only check needed is that the brute-force definition matches."
+ },
+ {
+  "id": "A162165",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "Data shows a(0)..a(18). There is no b-file. The sequence is a finite polynomial of degree 37^2 = 1369, so 1370 nonzero terms exist and the data is just cut off.",
+  "approach": "Exact integer expansion of the Poincare polynomial prod_{k=1..37}(1-x^(2k))/(1-x) = prod_{k=1..37}[2k]_x. A quick Python check reproduced a(0)..a(18) exactly and gave the next terms: a(19)=245079701022803, a(20)=678328100678917, a(21)=1819512063026281. A full b-file of 1370 terms takes under 1 second.",
+  "second_method": "Count signed permutations of 37 by Coxeter length (inversion statistic for type B) with an independent DP: insert elements one at a time and track the length distribution. Or expand the product in PARI or Sage and compare all 1370 coefficients. Check the symmetry a(k)=a(1369-k) and that the coefficients sum to 2^37 * 37!.",
+  "est_cost_next_term": "< 1 second for the entire finite row",
+  "risks": "Low value: these are trivially extendable truncated rows. Editors may accept a b-file but call it routine. a(0)..a(36) are identical to A162389 (D_37); make sure the B_37 polynomial is used beyond degree 36."
+ },
+ {
+  "id": "A162389",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "Data shows a(0)..a(18). There is no b-file. The sequence is a finite polynomial of degree 37*36 = 1332.",
+  "approach": "Exact expansion of [37]_x * prod_{i=1..36}[2i]_x. A quick check reproduced the data. a(19..21) match the B_37 values, because B_37 = D_37 * (1+x^37). The two rows first differ at degree 37: at index 37, D gives 599336041311515497402 and B gives 599336041311515497403. A full b-file of 1333 terms takes under 1 second.",
+  "second_method": "Independent DP over even-signed permutations using the type-D length statistic (inv + nsp). Or check the identity B_37(x) = D_37(x)*(1+x^37) against an independently computed B_37, plus the palindromic symmetry and that the coefficients sum to 2^36 * 37!.",
+  "est_cost_next_term": "< 1 second",
+  "risks": "Same as A162165: low novelty, and the divergence from B_37 at degree 37 needs care."
+ },
+ {
+  "id": "A056642",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(10)=13480967630 (offset 1; a(9), a(10) by Gordon Royle in 2006). No b-file. A web search found no labeled counts for n>=11. The 2021 paper arXiv:2112.03788 gives asymptotics only.",
+  "approach": "Removing point n from a labeled linear space on [n] leaves a linear space on [n-1]. The original is recovered by choosing which lines get extended by the new point, and those lines must be pairwise disjoint. That gives a(n) = sum over unlabeled linear spaces S on n-1 points of (n-1)!/|Aut S| * D(S), where D(S) counts sets of pairwise disjoint lines in S (the empty set included). I checked this recursion with a quick labeled Python enumeration and it reproduces 1,1,2,6,32,353,8390,433039. Plan: generate unlabeled linear spaces by the same one-point extension, which enumerates independent sets in the line-intersection graph. Remove isomorphs with nauty canonical forms of the point-line incidence graph, which also give |Aut|. Then sum the weighted D(S). a(11) and a(12) need the 5250 spaces on 10 points and the 232929 on 11 points, so they are cheap. a(13) needs the 28,872,973 spaces on 12 points. Use 128-bit integers for a(13).",
+  "second_method": "(1) Check the unlabeled counts at each level against A001200 (5250, 232929, 28872973; Betten & Betten 1999, Pietsch 1995). (2) Compute a(n) a second way, directly as the sum over unlabeled n-point spaces of n!/|Aut|, with automorphism groups from a different tool (bliss or Sage) than the one used for the extension sum. (3) For a(11), a pure labeled orbit-free DP or a C port of the verified Python recursion, run on shards, could be feasible: about 1e13 objects is too many to enumerate, but the last level could be counted rather than enumerated.",
+  "est_cost_next_term": "a(11) and a(12): seconds to minutes. a(13): roughly 0.5-2 CPU-hours for extending 232929 spaces and canonicalizing about 2.9e7 incidence graphs, which shards well. a(14) needs all spaces on 13 points and is likely infeasible.",
+  "risks": "Low. Point to watch: canonicalization memory for 28.9M certificates. This can be avoided by canonical augmentation (McKay), or by sharding on the parent space plus a canonical-deletion test. Integer overflow at a(13) needs 128-bit arithmetic."
+ },
+ {
+  "id": "A002876",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=239 (Robillard 1970). There is no b-file and no extension. No later computation found.",
+  "approach": "I checked the decomposition by hand for n<=5 and it gives 1,2,4,8,16: a(n) = sum over k<=n of sum over linear spaces S on k points (A001200: 1,1,2,3,5,10,24,69,384,5250,232929,28872973 for k=1..12) of the number of Aut(S)-orbits of positive integer weight vectors with sum n. The orbit count is the x^n coefficient of the cycle index Z(Aut(S)) with x_i -> x^i/(1-x^i). Generate the linear spaces (pairwise balanced designs with blocks of size >=2 that cover every pair exactly once) by orderly or canonical-augmentation generation, or take the Betten-Betten data. Get Aut(S) from nauty on the point-line incidence graph. a(9)-a(11) need at most 232929 spaces, which takes seconds to minutes. a(12) needs all 28.9M spaces on 12 points, probably 1-4 hours in C with nauty.",
+  "second_method": "Enumerate weighted linear spaces directly: for each space, list all weight vectors, canonicalize the incidence graph with the weights as vertex colours (nauty/Traces), and dedupe. Compare against the Burnside/cycle-index count. Also confirm that the generator reproduces A001200(k) for every k and that both methods give the known a(1..8).",
+  "est_cost_next_term": "a(9), a(10): under 1 minute. a(11): minutes. a(12): about 1-4 CPU-hours, dominated by generating 28.9M linear spaces on 12 points.",
+  "risks": "Robillard's exact definition has not been read; it was inferred, but it matches all of a(1..5) and should be checked against a(6..8)=36,85,239 before trusting. Generating the 12-point spaces correctly is the main engineering risk, so check the count against 28872973."
+ },
+ {
+  "id": "A001997",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(25) (Wilson 2001). The directed trail counts A006817 reportedly go to n=28 in the data and n=31 in a b-file, and Conway-Guttmann 1993 (hep-lat/9211063) enumerated trails to 31 steps. So A001997(26..31) is probably derivable but has not been added.",
+  "approach": "Burnside over the 16-element group G = D4 x (path reversal) acting on directed trails up to translation: a(n) = (1/16)[T(n) + sum over non-identity g of Fix_g(n)], with T(n) = A006817(n). The symmetric trails (fixed by a reflection, a rotation, or reversal composed with a symmetry) are fixed by their half-length prefix, so enumerating about 13-16 steps by DFS is trivial. Check the formula against a(0..25) first. For a computation that does not lean on the literature, also run a direct DFS for T(26) and maybe T(27): about 1e11-1e12 trails after fixing the first step and first turn. With a bitboard edge-occupancy DFS split into 30-minute GitHub Actions shards this is roughly 1-4 CPU-hours for n=26.",
+  "second_method": "Directly count orbits for small n by canonical-form hashing to validate the Burnside fixed-point code. For new n, use two independent sources for T(n): our own DFS (n=26, 27) and the Conway-Guttmann/A006817 transfer-matrix values (to n=31).",
+  "est_cost_next_term": "Fixed-point counts: seconds. With literature T(n), a(26..31) is immediate. Independent DFS for T(26): about 1-3 CPU-hours. T(27) is about 2.7 times that.",
+  "risks": "Getting A006817's b-file values without fetching from oeis.org (they can be read from the Conway-Guttmann paper). Normalization subtleties: whether A006817 roots at the origin and counts direction, and whether straight walks are included. Validate on known terms."
+ },
+ {
+  "id": "A007711",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=16 (20897040866280, Bersani 2008). No b-file. Bersani's site (last updated 2014) gives no non-modular counts for n>=17.",
+  "approach": "I confirmed the definition with a brute-force simulation that reproduces a(1..9) exactly. Deal n cards and count 1..n cyclically; when the card under the pointer equals the count, remove it and restart the count at 1 from the next card; the game is lost if the count passes n with no hit. a(n) = n! - W(n), where W(n) is the number of winning decks. Key fact: a winning deck is completely fixed by the order in which cards are removed. So count W(n) with a DFS over removal sequences. The state is the remaining positions, the pointer, and a forbidden-value set for each still-unfilled position: every position skipped at count k may not hold the value k. Choosing value c places it c positions ahead, provided c is not forbidden there and the skipped positions get new forbidden values. W(16) is about 2.6e10 leaves and W grows about 10x per step, so W(17) is about 3e11 and W(18) about 3e12. Use a bitmask C implementation, split into shards by the first 2-3 removal choices.",
+  "second_method": "(1) Direct forward simulation of every deck for n<=12-13, compared with the DFS. (2) Rerun the DFS against the known a(13..16) before going further. (3) A second, separately written forward search that builds the deck position by position with pruning (or uses a different shard order) for n=17. Both totals must agree.",
+  "est_cost_next_term": "a(17): about 0.5-2 CPU-hours in optimized C. a(18): about 10-20 CPU-hours, which fits 30-60 GitHub Actions shards.",
+  "risks": "Low. The definition is verified against the data. The main risk is an off-by-one in wrap-around or pointer handling after a removal, which checks against the known a(1..16) will catch. a(n) needs 64-bit (a(17) is about 3.5e14, fine)."
+ },
+ {
+  "id": "A007197",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(15) (data 1..15). No b-file and no %E extensions. Finch's comment defines it exactly as the hard-square density series rho(z)=z d/dz log kappa(z), with alternating signs.",
+  "approach": "Compute the low-density hard-square series kappa(z) (nearest-neighbour exclusion on Z^2) to order ~25-30, then a(n)=(-1)^(n+1)*n*[z^n] log kappa. Use Enting's finite-lattice method, or a cylinder transfer matrix with series arithmetic truncated in z (width L gives correct terms to order ~L-1; L~25 has Lucas-number state counts ~1e5 before reflection/translation reduction). Chan's CTMRG paper (arXiv:1107.1677) says Baxter-Enting-Tsang already extracted 'a very large number of terms', so the coefficients may be in the literature and only need transforming. Check: the first 15 terms must reproduce. Quick hand check: r=-rho(-z)=z+5z^2+31z^3+... gives r/(1+r)=z+4z^2+22z^3, which matches the counts of directed site animals on bcc. So the identification is consistent.",
+  "second_method": "Independent route through Dhar's correspondence. Enumerate directed bcc site animals A(z) (4 forward neighbours (+-1,+-1,+1)) with a separate counter, e.g. a transfer matrix in heap form or the published directed-animal series, then get rho as r=A/(1-A). Also cross-check against the published Baxter-Enting-Tsang / Chan kappa series.",
+  "est_cost_next_term": "Seconds to minutes for 5-15 new terms with a finite-lattice or cylinder transfer matrix. Effectively zero if the published series can be used.",
+  "risks": "The name 'animals' is loose; the precise definition is the rho series in the comment, so it must reproduce all 15 known terms. The alternating-sign convention also has to be confirmed. The published series may already contain these terms, which lowers novelty, though they would still be new to OEIS."
+ },
+ {
+  "id": "A005160",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16) (data n=1..16). Robbins' formulas for quarter-turn-symmetric ASMs are proven: even order by Kuperberg (2002), odd order by Razumov-Stroganov (2005). a(4k+2)=0.",
+  "approach": "Compute a(17), a(18)=0, a(19), a(20), ... from the proven product formulas (A_QT(4n)=A_HT(2n)*A(n)^2 and the odd-order analogues) with exact integers. The data are just these formulas, so many terms are trivial to get.",
+  "second_method": "Direct exhaustive count: backtrack over a fundamental quarter of the matrix, enforcing quarter-turn invariance and the ASM alternation constraints. Or use a transfer matrix over column partial-sum states that glues the four rotated blocks. a(17), a(19) are probably ~1e8-1e9, and a(20) needs DP. Brute force can also check the formula against the known terms 1..16.",
+  "est_cost_next_term": "Formula: under 1 s. Direct backtracking or DP check for n=17..20: minutes to about 1 h.",
+  "risks": "Odd-order indexing is subtle: which formula applies to 4n+1 versus 4n-1 must be matched to the known terms. The keyword 'more' looks stale, since the terms follow from a theorem. Low risk."
+ },
+ {
+  "id": "A005158",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(12) (data n=1..12). Hasler's recurrence comes from Robbins' conjectures. Even-order HTASMs were proven by Kuperberg and odd-order ones by Razumov-Stroganov (2005/06).",
+  "approach": "Generate a(13), a(14), ... from the (now proven) Robbins/Hasler formula, then confirm independently with a transfer-matrix count. For n=2m, DP over the top m rows with column partial-sum states in {0,1}^n (each ASM row is a 0/1 transition between consecutive states), counting final states c with c_j + c_{n+1-j} = 1. Odd n needs a middle-row/middle-cell treatment. 2^n states make n up to ~22 easy.",
+  "second_method": "Formula versus the half-matrix DP. Optionally add a third check by brute-force enumeration for n<=10.",
+  "est_cost_next_term": "Formula: instant. DP for n=13..16: seconds to minutes. n~20: under 1 h.",
+  "risks": "The odd-n middle-row condition in the DP needs care. Otherwise low risk; mostly a matter of citing that the formula is proven."
+ },
+ {
+  "id": "A002844",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=2164491 (offset 1, n = leaves). a(11)-a(14) are from Zeilberger (2017), a(15)-a(16) from Irvine (2023). The entry has no b-file, and a web search found no later terms.",
+  "approach": "Count congruence classes of binary trees under the medial law (AB)(CD) ~ (AC)(BD), level by level. The equivalence is a congruence, and every derivation step either works inside a subtree or at the root. So the classes with n leaves are exactly the pairs (cx, cy), with cx a class of i leaves and cy a class of n-i leaves, taken modulo the root medial move. For each n: list all pairs (about sum a(i)a(n-i), only a few times a(n)). For each pair, take every decomposition cx = class(A\u00b7B) and cy = class(C\u00b7D) and union (cx,cy) with (class(A\u00b7C), class(B\u00b7D)). Union-find gives the class count, and a decomposition table is stored for the next level. I checked a(5)=13 by hand: one merge among the 14 trees. a(17) is about 6.7e6 and a(18) about 2e7. Both should take minutes to an hour in C, and memory scales with a(n), so a(19)-a(20) may also be reachable.",
+  "second_method": "Brute force on explicit trees. Enumerate all Catalan trees with n leaves (C16 = 35M for n=17). Apply the medial rewrite at every internal node and run union-find over tree indices (or a BFS over orbits). This is fully independent of the class-pair recursion. Check against a(1..16) first, then confirm a(17), and a(18) if memory allows (C17 = 129M).",
+  "est_cost_next_term": "Under 1 CPU-hour for a(17)-a(18) with the class-pair method. The brute-force check costs a few CPU-hours for n=17.",
+  "risks": "The decomposition table must list every product representation of each class; missing some would undercount the merges. Memory for the decomposition lists at n of 19 or more. I assume the 'n nodes' index means leaves; this matches Catalan minus merges (1,1,2,5,13)."
+ },
+ {
+  "id": "A232664",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(15) (data has 15 terms, offset 1; no b-file or extensions; Alekseyev 2013). Companion A232663 is also stuck at 15 terms and marked 'more'.",
+  "approach": "Subset DP. The partial sum mod n depends only on the set of elements used so far. Set dp[S] = number of orderings of S whose prefixes all have nonzero sum mod n, and zero dp[S] when S is proper and sum(S) = 0 mod n. That is 2^(n-1)*(n-1) operations. I checked a Python version and it reproduces all 15 known terms in seconds. A C version with 128-bit counters (or several 64-bit moduli plus CRT) reaches n = 27..29 within memory (2^28 states x 16 B = 4 GB), so more than 10 new terms. Applying the unit-multiplication symmetry mod n can cut the work further.",
+  "second_method": "Run the same DP for A232663 (permutations of [n]) and check the stated identity a(n) = A232663(n)/(n-1-(n mod 2)). Also run the DP independently modulo several large primes and compare with the exact 128-bit result. For n=16..17, run a meet-in-the-middle count (split each permutation into first half and second half) as a different algorithm.",
+  "est_cost_next_term": "Seconds for n=16..22; minutes for n=25; about 1 CPU-hour and 4-8 GB RAM for n=28-29.",
+  "risks": "Almost none algorithmically. Memory limits the top n. Counts above 2^64 need 128-bit or CRT arithmetic."
+ },
+ {
+  "id": "A239774",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7) (Resta 2014); no b-file.",
+  "approach": "The condition f(f(g(x))) = f(f(f(x))) decouples per x. For fixed f, the number of valid g is prod_x #{y : f^2(y) = f^3(x)}. So a(n) = sum over f of that product. Sum over conjugacy-class representatives of functional digraphs (A001372: 951 for n=8, 2615 for n=9, 7318 for n=10, ...) weighted by n!/|Aut|, or simply brute-force all n^n f for n <= 10. This reaches n = 12-14.",
+  "second_method": "Brute-force all n^n functions f without symmetry (n <= 10) and compare with the class-weighted sum. Also confirm that both reproduce a(1..7).",
+  "est_cost_next_term": "Seconds for a(8)-a(9); minutes for a(10)-a(11).",
+  "risks": "Low. Orbit weights must be generated correctly (use canonical forms of functional graphs, or verify that orbit sizes sum to n^n)."
+ },
+ {
+  "id": "A239779",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7) (Resta 2014).",
+  "approach": "Set h = g^2. The condition f\u2218h = h\u2218f says f is in the centralizer of h in the full transformation monoid. So a(n) = sum over g of |C(g^2)|. Iterate over class representatives of g with orbit weights, compute h = g^2, and count commuting f by backtracking. Fixing f on one element of each h-component forces it on that whole component, so the backtracking is very fast. n = 8-10 is feasible.",
+  "second_method": "Plain backtracking over pairs (g, f), or brute force over all g in T_n without symmetry for n=8 (1.7e7 centralizer counts). Check against the known terms.",
+  "est_cost_next_term": "Minutes for a(8); under 1 CPU-hour for a(9).",
+  "risks": "Correct orbit weighting. Counts grow to ~1e11-1e13 (fits in 64-bit)."
+ },
+ {
+  "id": "A319906",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(19)=504209234, from the data (offset 1, 19 terms). No b-file. One risk: A331876 (count of k<=10^m with k^2+k+41 prime) may already list m=10. That would give a(20) almost directly, because f(k)<10^20 exactly when k<10^10 (only a boundary adjustment is needed). a(21) and later look unpublished.",
+  "approach": "Sieve the polynomial over k instead of testing values one at a time. For n=20, k<10^10, and the k range is a 1.25 GB bitmap. For every prime p up to 10^10 with (-163/p)=1 (plus p=41-type special cases), find the 2 roots of k^2+k+41 = 0 mod p (Tonelli-Shanks or Cipolla on 4^-1*(-163)), then strike k = r + jp. Do not strike k when f(k)=p itself. Get the primes from a segmented Eratosthenes sieve (or the primesieve library) and process them in batches. Total strikes are about 2e10*loglog, and the root work is about 4.5e8 modular square roots. For n=21, k<3.17e10 (a 4 GB bitmap, or segmented k with bucket sieving).",
+  "second_method": "Write a separate implementation: a segmented k-range sieve with per-segment bucket lists, or a different language/library such as a PARI/GP or FLINT-based root finder. First reproduce a(17)-a(19) and checkpoint counts at intermediate bounds. Spot-check random k-blocks with BPSW (PARI ispseudoprime) against the sieve output. Check the total against the Hardy-Littlewood prediction with C=3.3197732.",
+  "est_cost_next_term": "a(20): about 0.5-1 CPU-hour. a(21): about 2-4 CPU-hours (memory 4 GB, or segment it). Easy to shard by k range across GitHub Actions.",
+  "risks": "a(20) may effectively already be known through A331876(10), so check that before claiming it. Off-by-one at the 10^n boundary and the f(k)=p case. Memory for n=21. a(22) (k up to 1e11) is likely beyond budget."
+ },
+ {
+  "id": "A349739",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=461742985 (offset 0, 9 terms). Only a slow Mathematica program exists; no b-file. I confirmed a(0..5) by brute force (1,4,31,310,3925,58936).",
+  "approach": "a(n) = sum over partial permutations x of |centralizer of x|. Conjugation by S_n preserves commuting, so sum over conjugacy types of x (a cycle type lambda plus a chain/path type mu, |lambda|+|mu|=n): (class size) * (number of y commuting with one representative). Count those y by backtracking with constraint propagation from y x = x y. Better still, derive the closed product formula: the centralizer factors over blocks of equal-length cycles (wreath-like, sum_j C(m,j)^2 j! k^j as in the Mathematica m[k,list]) and over chains. A C/Python implementation should reach n=12-15 quickly.",
+  "second_method": "Brute force over all pairs for n<=6 (already matches through n=5). Independently, count homomorphisms N^2 -> I_n (pairs of commuting partial bijections) as labeled structures: compute the EGF of connected 'partial Z^2/N^2-actions' and exponentiate, then compare with the type-sum method.",
+  "est_cost_next_term": "Seconds to minutes for n=9..12.",
+  "risks": "Low. Partial-map composition semantics need care (domains must agree exactly). The name says 'ordered pairs', and brute force confirms that interpretation."
+ },
+ {
+  "id": "A093368",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(19)=4599 (offset 3, 17 terms). No b-file, no extensions; the only source is an unpublished 2004 Hobill-MacDonald preprint.",
+  "approach": "I found a combinatorial model that matches all 17 known terms exactly (checked in a quick run, n=3..19). Take proper 3-colourings of the cycle C_n, i.e. cyclic words over {0,1,2} with no two adjacent letters equal; physically these are the Kasner epoch axis labels. Group them into necklaces under rotation. Keep the necklaces whose stabiliser under S3 (permuting the colours) is trivial, and count S3-orbits. Reversal is not part of the group, and non-primitive necklaces are kept. Fix w0=0, w1=1 to normalise; then a(n) = sum over the 2^(n-2)-ish normalised words with no sigma!=id such that sigma(w) is a rotation of w, of 1/(rotational period of w). The brute-force Python version reaches n=19 in under a minute. A C version with Gray-code enumeration reaches n of about 35-40 in minutes. A Burnside/Mobius closed form gives any n instantly.",
+  "second_method": "Closed form by Burnside and Mobius inversion over pairs (rotation k, sigma in S3). Count the proper colourings fixed by rotation-then-sigma with a transfer-matrix trace: tr(A^(gcd) * permutation matrix) on the 3x3 adjacency matrix of K3. Then Mobius-invert to remove the necklaces with a nontrivial colour stabiliser. Compare this with the direct enumeration for every n up to about 35.",
+  "est_cost_next_term": "Seconds for a(20)-a(30), even in Python with a smarter enumeration; the formula is instant.",
+  "risks": "The interpretation is inferred, though it matches 17/17 terms including the irregular a(10)=16 and a(12)=54, which need the non-primitive necklaces kept. The authors' preprint is unavailable, so the editors may want the model stated in a comment. This is low risk numerically. It also adds a formula and new terms."
+ },
+ {
+  "id": "A226356",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(12)=52997 (data n=0..12, added Jun 2013 by the author). No b-file and no later extension.",
+  "approach": "Write the group as the multiset of prime-power atoms p^e taken from the factorizations of 2..n. A representation is then a multiset partition of these atoms into blocks, with at most one atom per prime in each block. Count these by a memoized recursion: the block containing the largest remaining atom is chosen each time, with lexicographic tie-breaking among blocks that share the same largest atom. A quick Python prototype (/tmp/scr/a226356.py) reproduced all 13 known terms, a(0..12). It then gave a(13)=425540, a(14)=1900539 and a(15)=8177775 in about 1 s each. A C/C++ port with big counters should reach n of about 25-30 or more.",
+  "second_method": "Port the entry's own coarsening-poset algorithm to C: start from the finest decomposition, repeatedly merge coprime pairs, and deduplicate canonical multisets level by level, then count the distinct states. This is a different algorithm from the recursion. A third option is a Polya/symmetric-function coefficient extraction, giving multiset partitions with per-prime distinctness constraints.",
+  "est_cost_next_term": "Seconds for a(13)-a(15) in Python. Probably minutes to hours for n of about 25-30 in C. Memo size is the limiting factor.",
+  "risks": "The interpretation must match the definition. It reproduced all known terms, so the risk is low. Memory use grows for large n. Counts need big integers eventually."
+ },
+ {
+  "id": "A226594",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=724455 (data n=0..20; a(17)-a(20) from F. Chapoton, Mar 2020). No b-file.",
+  "approach": "The characteristic polynomial of a tree equals its matching polynomial. Generate all free trees with nauty gentreeg (or the WROM algorithm): 2.1M trees for n=21, 5.6M for n=22, 14.8M for n=23, 39.3M for n=24, 105M for n=25. For each tree, compute the matching numbers m_k with an O(n^2) rooted DP. Store the exact coefficient vectors (small integers) in a hash set, or sort-unique them on disk, and count the distinct ones.",
+  "second_method": "Compute the characteristic polynomial exactly with integer Faddeev-LeVerrier or Berkowitz on the adjacency matrix. Pair this with a different tree generator: your own canonical-level-sequence generator in place of gentreeg. Also check that the tree counts match A000055 and that the method reproduces a(1..20).",
+  "est_cost_next_term": "Under 1 minute for a(21)-a(22). Minutes for a(23)-a(24). Under an hour for a(25)-a(26).",
+  "risks": "Memory for tens of millions of distinct polynomials (use sort-unique on disk if needed). No other risks found."
+ },
+ {
+  "id": "A219906",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7)=11729499 (data n=0..7; a(6)-a(7) from A. P. Heinz, Dec 2012). No b-file.",
+  "approach": "Use a DFS over straight-line programs without storing them. a(n+1) is the sum, over all programs of length n, of the number of distinct values in {i+j, i-j, i*j : i,j in the program}. Values can reach 2^(2^(n-1)), so use exact fixed-width multiprecision: 2^256 at n=9, so about 320-bit signed. Deduplicate per node with a sort or small hash. a(8) needs about 1.2e7 nodes x about 200 ops. a(9) needs about 6e8 nodes x about 250 ops, around 1e11-1e12 ops. That should fit in under an hour of C, sharded by prefix.",
+  "second_method": "An independent implementation using Python or GMP big integers (a port of Heinz's Maple definition) for a(8), plus a check that it reproduces a(0..7). For a(9), run two separate C codes, one with exact GMP and one with fixed-width integers, with different shard partitions.",
+  "est_cost_next_term": "a(8): minutes. a(9): about 0.5-2 CPU-hours sharded. a(10): probably beyond budget.",
+  "risks": "Must match the exact Borwein-Hobart definition (division is excluded; the Maple code uses +, -, *), including whether a repeated value counts as a new program; the Maple code allows it. Values overflow without multiprecision. Hashing modulo primes could undercount through collisions, so use exact values."
+ },
+ {
+  "id": "A227249",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(18)=5236785750 (a(11)-a(18) from Z. Seidov, Jul 2013). The entry notes a(19) > 10^10. No b-file and no later extension.",
+  "approach": "Sieve primes with primesieve or a custom segmented sieve up to about 1.1e12. Walk the composites with a running 128-bit sum S, and check for perfect powers incrementally by tracking r=floor(sqrt S), advancing r while (r+1)^2 <= S, with similar trackers for cubes and higher prime exponents. The expected number of hits grows like ln(N)/sqrt2, so a(19) is likely around 1e10-1e11. Scanning 1e12 composites at about 1-2 ns each takes well under an hour on one core, or less sharded by range. Shards start from a closed-form sum.",
+  "second_method": "For each candidate n with composite c_n, verify independently: S = c(c+1)/2 - 1 - (sum of primes <= c), using Kim Walisch's primesum, and n = c - 1 - pi(c), using primecount. Then confirm S is a perfect power with an exact integer root in PARI or GMP. For completeness of the range, run a second scan with a different prime source and a different square test (exact isqrt).",
+  "est_cost_next_term": "About 0.5-2 CPU-hours to scan to 1e12 composites. The term count is probabilistic: about 1-3 new terms are expected.",
+  "risks": "The next term could lie beyond the scanned range (logarithmic density). 128-bit overflow is not an issue up to about 1e18. Composites are indexed from 4, and 1 is excluded."
+ },
+ {
+  "id": "A241208",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=12305028 (Resta 2014; Branicky 2021 comment). No b-file. A brute-force C search would reach about n=19.",
+  "approach": "Use the Knuth-Morris-Pratt palstar theorem: even palindromes factor uniquely into prime palstars (even palindromes with no proper nonempty even-palindrome prefix). Every factorization into even palindromes groups consecutive prime factors, and a group's concatenation is a palindrome iff its prime sequence is a palindromic word. So a string has a unique factorization iff its prime-factor word has no factor aa and no factor aba. Steps: (1) count c(m), the prime palstars of half-length m, by enumerating the 2^m palindromes and checking prefixes (m<=30 or so; can be done faster with a DP); (2) run a DP over (total half-length, length of last letter, length of second-to-last letter), with c(L)-[L==l1]-[L==l2] choices for the next letter. Quick check in Python reproduced a(1..10)=2,4,12,36,96,288,836,2412,7000,20404 exactly. Terms to n=30 or more are cheap (time is dominated by c(m)).",
+  "second_method": "Independent brute force in C: DFS over binary strings with an incremental prefix DP of factorization counts capped at 2, sharing work across prefixes. Use it for n=17..19 (about 2^37 nodes at n=19; shard over prefixes on GitHub Actions), and also reproduce n<=16.",
+  "est_cost_next_term": "Seconds to minutes for n=17..28 with the palstar DP; brute-force check about 1 CPU-min (n=17) to about 1 CPU-hour (n=19).",
+  "risks": "Relies on the KMP prime-palstar unique-factorization theorem (Knuth, Morris, Pratt 1977), but the theorem is classical and brute force cross-checks it. Must use exact big integers."
+ },
+ {
+  "id": "A249750",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(18) (Yamanouchi 2014); the entry was edited Nov 2025 with no new terms.",
+  "approach": "Primitive triples correspond to m>k>=1 with gcd 1, opposite parity, and perimeter 2m(m+k) < 10^n. Apply Moebius inversion over odd d: A(X) = sum over odd d of mu(d)*F(X, d^2), where F counts opposite-parity pairs with 2*d^2*m(m+k) < X. Each F has a closed form per m, giving an O(sqrt X) sum, or O(X^(1/3)) with floor-sum/hyperbola techniques. Use 128-bit integers. Python prototype reproduced a(1..9) exactly. C code reaches n=19..22 in minutes and n=23..24 with the sub-sqrt summation.",
+  "second_method": "Direct summation over m using a segmented sieve to factor m. For each m, count k <= min(m-1, X/(2m)-m) of opposite parity coprime to m by inclusion-exclusion over the odd prime divisors of m. Also check that a(n)/10^n converges to log(2)/pi^2.",
+  "est_cost_next_term": "Under 1 CPU-minute for n=19; about 10 CPU-minutes for n=20-21 with the O(sqrt X) method.",
+  "risks": "Overflow (needs __int128); strict versus non-strict inequality at the boundary; off-by-one in the parity count. Low risk overall."
+ },
+ {
+  "id": "A245264",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=1642522; no b-file or extension.",
+  "approach": "BFS over Gaussian rationals stored projectively as (p:q) with p,q Gaussian integers. The maps are x+1 -> (p+q:q), i*x -> (ip:q), 1/x -> (q:p), and 1/0 is mapped to 0 as in the Mathematica code. Normalize by Gaussian gcd and unit. Coordinate heights grow at most exponentially in the depth, so int64/int128 suffices to depth about 30. Keep a hash set of all previously seen values. Growth is about 2.1x per generation: a(25) is about 7e7, and the cumulative set reaches memory limits (several GB) around n=26-27. A Python Fraction prototype reproduced 1,2,6,12,26,...,40802 (offset 1 as in the entry) in seconds.",
+  "second_method": "Independent Python implementation with exact Fraction (re, im) pairs, as in the prototype, compared up to n=22-23. The C++ projective Gaussian-integer version is primary for higher n.",
+  "est_cost_next_term": "Seconds to minutes for n=21-24; memory, not CPU, limits n>=26.",
+  "risks": "Offset/indexing ambiguity (the example says g(1)={1} while the Mathematica code starts from {0}); match the data exactly. Normalization bugs in the Gaussian gcd would merge or split classes, so cross-check against the Fraction implementation."
+ },
+ {
+  "id": "A242087",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(17)=522288944 (Havermann 2014). a(n)=A241810(2n+1), so A241810 may have more terms (not checked; the entry is not in the local cache).",
+  "approach": "The condition (sum of partial sums = 0) means sum_j p_j*(2n+1-j) = 0. So choose the position of the 0, then count the ways to split the remaining 2n weights into n plus and n minus signs with equal weighted sums. This is a knapsack DP over (count of plus signs, signed sum), or a polynomial product. Cost is O(n^4) or better, about n=100+ in seconds. Python prototype reproduced a(0..11)=1,0,6,6,36,88,376,1096,4476,14200,57284,190206.",
+  "second_method": "Generating-function method: coefficient extraction from prod_w (1 + y*q^w) using symmetric q-binomial identities, or brute-force enumeration via the Sage/Mathematica programs for n<=13. Also compare against A241810 terms if that entry has more.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "A b-file for A241810 might already contain these values. That does not block adding terms here, but check A241810 first. Low technical risk."
+ },
+ {
+  "id": "A252746",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(23)=13588 (Karttunen 2015, PARI brute force over 2^n nodes per level). No b-file.",
+  "approach": "A node y at level n-1 of the A005940 tree contributes iff A003961(y) < 2y, i.e. sum_i e_i*log(p_{i+1}/p_i) < log 2 over the exponent vector e of y. The level of y equals sum(e) + (index of the largest prime) - 1. Enumerate exponent vectors with a pruned DFS on the partial sum of e_i*c_i < log 2. Cost is proportional to the output, about 1.7^n: a(40) is about 1e8, still cheap. Ties are impossible (odd versus even), so use high-precision logs with an exact big-integer comparison for near-ties. Python brute force over the tree reproduced a(0..20).",
+  "second_method": "Direct level-by-level tree brute force with exact integers (exponent vectors) in C for n up to about 32 (2^31 nodes), or GMP comparison of A003961(y) versus 2y for each enumerated y. The cross-check is independent of the log-sum enumeration.",
+  "est_cost_next_term": "Seconds for n=24-35; minutes for n of about 40.",
+  "risks": "The level formula and the tree orientation must exactly match the PARI code (verify against the 24 known terms). Floating-point near-ties need exact fallback comparisons."
+ },
+ {
+  "id": "A216062",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=15 (a(15)=81208), offset 1; no b-file and no %E extensions. Computed by Heinz in Maple in 2012 by enumerating trees.",
+  "approach": "DP over sets of distinct truncated Taylor vectors. Represent each tower f by its integer derivatives (f^(k)(1), k=0..9), stored as an EGF. Then g^h = exp(h*log g), where log and exp use integer binomial recurrences, so all arithmetic is exact. S_n is the union over i of {g^h : g in S_i, h in S_{n-i}}, deduplicated as tuples, and a(n) is the number of distinct 9th components. My quick Python prototype (/tmp/pt.py, K=8) reproduced A215971 up to n=11 (717, 1815) in 0.3 s. Set sizes grow about 2.5x per step, and the pair work is about n*|S_n|. For n=16..19, write it in C with exact 128-bit or GMP integers (or hashing mod two 61-bit primes plus exact recheck), or use PyPy.",
+  "second_method": "Brute force: enumerate all Catalan(n-1) parenthesizations directly (9.7M trees for n=16, 35M for n=17), evaluating each tree by memoised subtree vectors without set-merging. A second check is a CAS series computation (sympy/PARI) of x^...^x at x=1+h for a random sample of trees, to validate the derivative arithmetic.",
+  "est_cost_next_term": "n=16,17: seconds to minutes in Python. n=18-20: minutes in C.",
+  "risks": "Low. Overflow: the 9th derivatives grow large, so use big integers or a modular hash with exact verification. Count distinct values of the 9th coefficient only, not distinct whole vectors (at n=11 these differ: 1816 vs 1815)."
+ },
+ {
+  "id": "A215971",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=16 (a(16)=166010), offset 1; no b-file. Heinz, 2012.",
+  "approach": "Same EGF-vector set DP as A216062 with K=8. The prototype already matches a(1..11). The next terms (n=17,18,...) are cheap. Both sequences can be computed in one run, since the 9-vector contains the 8th derivative.",
+  "second_method": "Direct enumeration of all parenthesizations (Catalan(16)=35M trees for n=17) with memoised subtree vectors. Independent series evaluation of sample trees in sympy/PARI.",
+  "est_cost_next_term": "Minutes for n=17-19.",
+  "risks": "Low. Use exact integers. The distinct-vector set will be somewhat larger than the count of distinct values."
+ },
+ {
+  "id": "A216396",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=3363). No b-file or extensions. Last computed by PARI/Python brute force in 2012-2015.",
+  "approach": "Segmented sieve of sigma(k) in C over the range 2^(n-1)<k<2^n, using a smallest-prime-factor or multiplicative segmented sieve. Cheap prefilters: same number of decimal digits, and k \u2261 s(k) (mod 9). Then compare sorted-digit signatures (digit-count histograms). Computing n=28..33 (k<8.6e9) in one pass also yields A216393, A216395, A216392 and A216394 (with a phi sieve).",
+  "second_method": "Separate implementation, e.g. PARI/gp forstep with sigma(), or a sieve that factors with primesieve-generated primes, run on GitHub Actions shards. Verify every hit individually by factorization in sympy. Cross-check that A216393(n) equals the cumulative sum of A216396; this already holds for the known data (sum through 27 = 9674).",
+  "est_cost_next_term": "n=28-32: about 10-40 CPU-min total in C. n=33-34: a few CPU-hours (split into shards).",
+  "risks": "Endpoint convention: the PARI code includes k=2^(n-1) and 2^n, the Python code excludes them. They are essentially irrelevant but should be checked. Number-base and leading-zero edge cases. Memory: use segmented sieving."
+ },
+ {
+  "id": "A216395",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=3032). No b-file.",
+  "approach": "Same segmented sigma sieve as A216396, but compare k with sigma(k) instead of sigma(k)-k. Requires the same number of digits and sigma(k) \u2261 k (mod 9).",
+  "second_method": "Independent PARI/gp or sympy-based run on shards. Factorization check of each hit. Consistency with the cumulative A216392.",
+  "est_cost_next_term": "Minutes for n=28-32 (shared with the A216396 run).",
+  "risks": "Note a(1)=1, which counts k=1 despite the strict inequality. Endpoint convention."
+ },
+ {
+  "id": "A216394",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=4156). No b-file.",
+  "approach": "Segmented Euler phi sieve in C, comparing digit multisets of k and phi(k). Prefilter on same length and the mod-9 congruence.",
+  "second_method": "Independent implementation (PARI eulerphi on shards, or sympy totient for hit verification), plus a second sieve variant (linear sieve vs. prime-power multiplicative update).",
+  "est_cost_next_term": "Minutes for n=28-32. Hours for n=33-34.",
+  "risks": "Same a(1) and endpoint quirks as the sigma sequences."
+ },
+ {
+  "id": "A216393",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=9674). This is exactly the cumulative sum of A216396 (verified).",
+  "approach": "Cumulative sum of the new A216396 terms, which come from the same sieve run. Add k=1 and the endpoint cases if the PARI definition (k up to 2^n inclusive) requires it.",
+  "second_method": "Direct independent count over 1..2^n with a second implementation. Cross-check the cumulative identity.",
+  "est_cost_next_term": "Free given the A216396 run.",
+  "risks": "Inclusive-endpoint convention in the PARI definition (k<=2^n). Check whether any power of 2 qualifies."
+ },
+ {
+  "id": "A216392",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=8226).",
+  "approach": "Cumulative count of k<2^n with sigma(k) a permutation of the digits of k. This is the cumulative sum of A216395, from the same sieve run.",
+  "second_method": "Separate full-range count with an independent program. Check the cumulative identity against A216395.",
+  "est_cost_next_term": "Free given the A216395 run.",
+  "risks": "The offset and endpoint conventions differ slightly between the definitions. Verify that the cumulative identity holds for the known terms before publishing."
+ },
+ {
+  "id": "A218935",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(13)=52 (offset 0, 14 terms). No b-file. All data comes from the Tomlib tables of marks, which stop at n=13. I found no later extension.",
+  "approach": "This one has a closed combinatorial form. In S_n, x^k has the same cycle type as x when gcd(k, ord x)=1, so each even cycle type gives one class of cyclic subgroups. The only extra case is a split A_n class (distinct odd parts, at most one fixed point). There the subgroup <x> gives two A_n classes only if every k coprime to L=lcm(parts) satisfies prod_i Jacobi(k/lambda_i)=+1. That sign is the parity of the permutation induced by x->x^k, by Zolotarev's lemma. A Python script (/tmp/cyc.py, partitions plus a Jacobi-symbol check) reproduces all 14 known terms exactly. It gives a(14..25) = 69, 90, 118, 151, 195, 248, 317, 400, 505, 633, 794, 986 in under a second. Hundreds of terms are cheap.",
+  "second_method": "Independent check in GAP for n up to about 30: take ConjugacyClasses(AlternatingGroup(n)), merge the class of x with the class of x^k for each k coprime to ord(x) (union-find over class reps), and count the merged blocks. The result is the number of A_n classes of cyclic subgroups. A brute-force Python check that canonicalizes subgroups is also possible for n up to about 9.",
+  "est_cost_next_term": "Under 1 second for n up to about 60 with the formula. The GAP check takes minutes for n up to 25.",
+  "risks": "The main risk is how the Jacobi criterion handles composite odd cycle lengths such as 9 and 15. The known data (n<=13) does not test those beyond a 9-cycle, so the GAP class-fusion check is essential for n>=15. Also make sure the A_n split criterion allows at most one fixed point."
+ },
+ {
+  "id": "A215796",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=89644. No b-file and no extension notes. I reproduced a(1)..a(12) exactly in under 20 s with naive Python Fractions code. The distinct order-7 jet sets have sizes 1,1,2,4,9,20,48,115,284,696,1696,4064, growing about 2.4x per step.",
+  "approach": "Set dynamic programming over Taylor jets at x=1 (t = x-1, truncated at order 7). J(1) = {1+t}. J(n) = union over i of {exp(g*log f) : f in J(i), g in J(n-i)}. a(n) is the number of distinct 7th coefficients times 7!. The work is about the sum of |J(i)||J(n-i)|, which is about 4|J(n-1)| series ops. That is tiny: J(16) is about 1.5e5 and J(20) about 5e6. Implement in C++ with exact rationals (GMP mpq) or with integer derivative vectors via Faa di Bruno, hashed exactly. a(17) through a(20) or beyond should be reachable; memory, not CPU, is the limit.",
+  "second_method": "An independent implementation that represents jets as integer derivative vectors (d_k = k! c_k) computed with Bell-polynomial / Faa di Bruno formulas in PARI/GP. Separately, a multi-modular fingerprint pass (several 61-bit primes) to check set sizes. Check that it reproduces a(1)..a(16) and the lower-derivative sibling sequences.",
+  "est_cost_next_term": "Seconds to minutes in C++ for a(17) and a(18). Python with Fractions would take about 10-60 min per term near n=16-18.",
+  "risks": "Exact equality is needed: floating point is not allowed, and modular hashing alone could merge distinct jets. Rational coefficient growth is mild at order 7. Memory for J(n) beyond about n=22."
+ },
+ {
+  "id": "A208952",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=60. No b-file and no extensions since 2012. I reproduced a(1)..a(8) with a Python monotone-chain hull in seconds. A web search found no other extension.",
+  "approach": "Enumerate all n! permutations (Heap's algorithm in C) and compute twice the hull area with integer monotone-chain (x is already sorted). Store areas in a bitset of size 2(n-1)^2. Reduce work by the 8-fold dihedral symmetry of the square, and prune: hull area depends only on extreme points, and once every achievable area is seen, work goes to proving the missing ones. Shard by prefix.",
+  "second_method": "An independent implementation with a different hull algorithm (gift wrapping or scipy ConvexHull for n<=10). For larger n, find a witness permutation for each claimed area, and do a separate exhaustive search restricted to the 'missing' areas, using only the upper and lower envelopes of extreme points.",
+  "est_cost_next_term": "n=9-12 take seconds to minutes. n=13 (6.2e9 perms) takes about 10 min. n=14 takes a few CPU-hours, or under 1 hour with symmetry.",
+  "risks": "Very low. Use exact integer doubled areas."
+ },
+ {
+  "id": "A208356",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=8950176. No b-file. A web search found nothing beyond the Bina thesis terms (n<=7) and a(8).",
+  "approach": "Characterization, verified against a(1)..a(6) by labeled brute force: G is star-like iff some maximal clique K contains every vertex that lies in at least 2 maximal cliques. That condition implies chordality. Method A: build nauty from source (it is not installed), enumerate unlabeled chordal graphs with geng (chordal filter -T in nauty 2.7+, or filter geng output), test the criterion, and sum n!/|Aut|. There are 14524, 126758 and 1.39e6 unlabeled chordal graphs on 9, 10 and 11 vertices, so a(9)..a(11) and probably a(12) are cheap. Method B, labeled structure counting: G is a clique K plus disjoint private clique blocks B_i, each fully joined to a proper subset S_i of K. Count (K, block partition, S_i) tuples weighted by 1/(number of valid centers K), which gives an exact formula or EGF.",
+  "second_method": "Method B (exact labeled combinatorial counting with inclusion-exclusion over possible centers) as an independent check of method A (nauty orbit enumeration). Both must reproduce 1, 2, 8, 61, 762, 13204, 300155, 8950176.",
+  "est_cost_next_term": "a(9) and a(10) take seconds to minutes with geng. a(11) and a(12) take minutes to about an hour.",
+  "risks": "Disconnected graphs count, so empty separators are allowed. This is consistent with a(2)=2 and a(4)=61 (all labeled chordal graphs on 4 vertices). The checks confirm the definition. A nauty build is needed."
+ }
+]

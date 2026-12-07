@@ -1,0 +1,13 @@
+n=1 classes=1 a=1
+n=2 classes=1 a(n)=sum n!/|Aut|=1  sum n!/|Aut|*D=a(n+1)=2
+n=3 classes=2 a(n)=sum n!/|Aut|=2  sum n!/|Aut|*D=a(n+1)=6
+n=4 classes=3 a(n)=sum n!/|Aut|=6  sum n!/|Aut|*D=a(n+1)=32
+n=5 classes=5 a(n)=sum n!/|Aut|=32  sum n!/|Aut|*D=a(n+1)=353
+n=6 classes=10 a(n)=sum n!/|Aut|=353  sum n!/|Aut|*D=a(n+1)=8390
+n=7 classes=24 a(n)=sum n!/|Aut|=8390  sum n!/|Aut|*D=a(n+1)=433039
+n=8 classes=69 a(n)=sum n!/|Aut|=433039  sum n!/|Aut|*D=a(n+1)=50166354
+n=9 classes=384 a(n)=sum n!/|Aut|=50166354  sum n!/|Aut|*D=a(n+1)=13480967630
+n=10 classes=5250 a(n)=sum n!/|Aut|=13480967630  sum n!/|Aut|*D=a(n+1)=8666190123746
+n=11 classes=232929 a(n)=sum n!/|Aut|=8666190123746  sum n!/|Aut|*D=a(n+1)=13695169681145383
+RAW N=12 range=100000..160000 cls_num=294329718144000 an_num=1265333061160248640560 an1_num=4069126428907381676714880 ext=85823472 acc=7784706
+stream n=12: classes=7373580 a(12)=3511302756022446 a(13)=11291837132055116208  [extensions=85823472 accepted=7784706 canon_calls=810362]

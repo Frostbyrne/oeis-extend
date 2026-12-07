@@ -1,0 +1,14 @@
+level 1 classes 1 a(1)=1
+level 2 classes 1 a(2)=1  [extensions 1, leaves 1, 0.0s]
+level 3 classes 2 a(3)=2  [extensions 2, leaves 2, 0.0s]
+level 4 classes 3 a(4)=6  [extensions 6, leaves 6, 0.0s]
+level 5 classes 5 a(5)=32  [extensions 17, leaves 23, 0.0s]
+level 6 classes 10 a(6)=353  [extensions 59, leaves 178, 0.0s]
+level 7 classes 24 a(7)=8390  [extensions 275, leaves 1278, 0.0s]
+level 8 classes 69 a(8)=433039  [extensions 1489, leaves 5748, 0.0s]
+level 9 classes 384 a(9)=50166354  [extensions 10374, leaves 34516, 0.2s]
+level 10 classes 5250 a(10)=13480967630  [extensions 127689, leaves 272910, 1.6s]
+level 11 classes 232929 a(11)=8666190123746  [extensions 3757245, leaves 4856059, 34.2s]
+a(12)=13695169681145383
+a(13)=54512038382322475838  [462.7s]
+1098.09 s

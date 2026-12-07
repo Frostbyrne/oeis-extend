@@ -1,0 +1,37 @@
+k=1 spaces=1 maxgens=0 cpu=0.0s
+k=2 spaces=1 maxgens=1 cpu=0.0s
+k=3 spaces=2 maxgens=2 cpu=0.0s
+k=4 spaces=3 maxgens=3 cpu=0.0s
+k=5 spaces=5 maxgens=4 cpu=0.0s
+k=6 spaces=10 maxgens=5 cpu=0.0s
+k=7 spaces=24 maxgens=6 cpu=0.0s
+k=8 spaces=69 maxgens=7 cpu=0.0s
+k=9 spaces=384 maxgens=8 cpu=0.1s
+k=10 spaces=5250 maxgens=9 cpu=0.4s
+k=11 spaces=232929 maxgens=10 cpu=7.5s
+  parent 0/232929 found 1 cpu=8s
+  parent 10000/232929 found 2652027 cpu=67s
+  parent 20000/232929 found 4602678 cpu=110s
+  parent 30000/232929 found 7066529 cpu=165s
+  parent 40000/232929 found 8647544 cpu=204s
+  parent 50000/232929 found 10684948 cpu=251s
+  parent 60000/232929 found 12145943 cpu=282s
+  parent 70000/232929 found 13552997 cpu=311s
+  parent 80000/232929 found 14725710 cpu=340s
+  parent 90000/232929 found 16401147 cpu=372s
+  parent 100000/232929 found 17664850 cpu=394s
+  parent 110000/232929 found 19260748 cpu=425s
+  parent 120000/232929 found 20739041 cpu=452s
+  parent 130000/232929 found 21837004 cpu=475s
+  parent 140000/232929 found 22744410 cpu=495s
+  parent 150000/232929 found 24426697 cpu=529s
+  parent 160000/232929 found 25115027 cpu=545s
+  parent 170000/232929 found 25799824 cpu=560s
+  parent 180000/232929 found 26486511 cpu=575s
+  parent 190000/232929 found 26988079 cpu=586s
+  parent 200000/232929 found 27651497 cpu=599s
+  parent 210000/232929 found 28087280 cpu=608s
+  parent 220000/232929 found 28438981 cpu=616s
+  parent 230000/232929 found 28806467 cpu=624s
+k=12 spaces=28872973 (count only) cpu=625.5s
+exit 0

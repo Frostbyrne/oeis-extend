@@ -1,0 +1,8 @@
+{
+  "title": "oeis-extend: independently verified new terms for OEIS sequences",
+  "description": "New terms for OEIS sequences marked 'more', each computed by two independent implementations that reproduce all previously known terms.",
+  "upload_type": "dataset",
+  "license": "MIT",
+  "keywords": ["OEIS", "integer sequences", "enumeration", "combinatorics"],
+  "creators": [{"name": "oeis-extend contributors"}]
+}

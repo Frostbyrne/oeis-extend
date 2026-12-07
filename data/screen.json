@@ -1,0 +1,1602 @@
+[
+ {
+  "id": "A077177",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(33) (offset 1, 33 terms in the data). There is no b-file and no extension note.",
+  "approach": "a(n) is the number of divisors d of s = A070826(n) (the product of the odd primes up to p_n, n-1 of them) with s < d^2 < 2s. Use meet-in-the-middle. Split the primes into two halves and list all subset products of each half (about 2^16-2^17 each at n=34-40). Sort one list by log, and for each element of the other list binary-search the window (log s/2 - log a, log s/2 + log2/2 - log a). Use long-double logs, and resolve any candidate within 1e-12 of a boundary with exact big-integer comparison of d^2 against s and 2s. This reaches n of 45-50 or more in minutes.",
+  "second_method": "Brute-force Gray-code enumeration of all 2^(n-1) divisors in C for n=34-36 (about 1e10-3e10 divisors, minutes to an hour), with exact checks at the boundaries. A different split of the primes in the MITM (e.g. interleaved instead of contiguous halves) gives a further check. Also reproduce all 33 known terms and the Mathematica one-liner for small n.",
+  "est_cost_next_term": "Seconds to minutes for a(34)-a(40). Brute-force verification of a(34) takes about 5-10 CPU-minutes.",
+  "risks": "Floating-point boundary errors, mitigated by the exact integer check. Off-by-one in the index or offset (the primes are p_2..p_n, which excludes 2). The sequence may have been extended on OEIS recently (unchecked because of the rate limit)."
+ },
+ {
+  "id": "A002766",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(36) (offset 1, 36 terms, from Sean Irvine 2014 via his Maple g.f.)",
+  "approach": "Use the g.f. in the entry: the coefficient of y^9 x^(n-1) in 1/(prod_{r>=0, 3<=t<=9} (1 - x^r y^t) * prod_{s>=1} (1 - x^s)), i.e. partitions of the bipartite number (n-1, 9) into parts (a,b) with b=0 or b>=3. A simple polynomial DP in Python reproduced all 36 terms exactly in under a second (checked), giving a(37)=1718367, a(38)=2123958, a(39)=2618129, a(40)=3218637. Hundreds of terms are trivial.",
+  "second_method": "Enumerate the qualifying vector partitions explicitly for moderate n with a recursive generator (parts in lexicographic order), or use an Euler-transform / log-exp series computation in PARI. Check against the scanned Cheema-Gupta table p.19.",
+  "est_cost_next_term": "Under 1 second",
+  "risks": "The g.f. is Irvine's interpretation of the Cheema-Gupta table. It matches the original printed terms, so extending it is consistent with the entry, but a reviewer might question whether the definition is right. The new terms are not intellectually significant."
+ },
+ {
+  "id": "A002885",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(28) (orders 2n+1 up to 57; offset 0, 29 terms). Literature: Baicheva and Topalova (ACCT 2012, moi.math.bas.bg/~ACCT2012/b7.pdf) report 42,373,196 inequivalent cyclic STS(61), which would be a(30). It is not in the data.",
+  "approach": "a(29) is order 59, which is 5 mod 6, so a(29)=0 trivially. For a(30) (order 61): enumerate all partitions of the differences {1..30} (mod plus or minus) into 10 Heffter triples {a,b,c} with a+b=c or a+b+c=0 mod 61. This is exact cover with bitmask backtracking on the smallest unused difference, about 1e9 solutions, in C. Because 61 is prime, isomorphism equals multiplier equivalence (Bays-Lambossy), so count orbits by Burnside over Z_61^*/{+-1} (order 30): orbits = (1/30) * sum over m of Fix(m), where Fix(m) is found by searching only for m-invariant solutions. This confirms the literature value independently. a(31) (order 63, composite, gcd(63, phi(63)) != 1) needs real isomorphism testing on probably about 1e8-1e9 classes, so it is not feasible within budget.",
+  "second_method": "Direct orbit counting: for each solution compute the lexicographically minimal image under the 30 multipliers and count solutions that are their own minimum. That is about 30 times the work but independent of Burnside. Also compare with the published 42,373,196 and reproduce the known v=49, 55, 57 values with the same code (composite orders need nauty for those).",
+  "est_cost_next_term": "a(29): 0. a(30): about 0.5-2 CPU-hours for enumeration plus Burnside, and about 2-4 hours for the canonical-minimum check (can be sharded across GitHub Actions by first triple).",
+  "risks": "a(30) is already published (Baicheva-Topalova 2012), so we add a verified literature value rather than a discovery. We must confirm that the OEIS counts isomorphism classes (consistent with the v=13..57 values), which equals multiplier classes at prime order. Solution count estimates may be off by a factor of a few."
+ },
+ {
+  "id": "A003088",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(7) (Sean Irvine 2015; offset 0, data up to n=7). No later term was found on the web.",
+  "approach": "Use the structure of unilateral digraphs. The condensation is a unique linear order of strong components S1..Sk, with arcs only forward and at least one arc between each consecutive pair (Si, Si+1). Since the order is canonical, automorphisms fix each component, so Burnside gives a(n) as a sum over compositions of n and over cycle types of the components. The weight is prod_i F_strong(m_i, lambda_i)/z(lambda_i) * prod_{i<j, j>i+1} 2^{c(lambda_i, lambda_j)} * prod_i (2^{c(lambda_i, lambda_{i+1})} - 1), where c is the number of cycles on Vi x Vj (sum over cycle pairs of gcd(a,b)) and F_strong(m, lambda) is the number of labelled strong digraphs on m vertices fixed by a permutation of type lambda. F_strong comes from Robinson's / Liskovets' cycle-index method for strong digraphs (as for A035512). Wait: the trivial-group factor must be handled carefully, since each component has its own group and the total group is the direct product. This gives a(8), a(9), a(10) cheaply once F_strong is available.",
+  "second_method": "(1) Check that the same machinery reproduces a(1)..a(7) and the labelled count A003029 (identity permutations only), and that F_strong reproduces A035512 and the labelled strong digraphs A003030. (2) Brute-force check a(n) for n<=6 with nauty directg plus a reachability filter. For a(8), an independent implementation of the strong-digraph cycle index (via inclusion-exclusion over fixed digraphs per permutation type) cross-checks F_strong.",
+  "est_cost_next_term": "Under 1 CPU-minute once implemented. The cost is development time (hours).",
+  "risks": "Subtle errors in the strong-digraph cycle-index computation and in the consecutive-pair condition. Must handle arcs inside components being counted only by F_strong. Moderate implementation complexity. The literature (Robinson) may have these numbers but not in OEIS."
+ },
+ {
+  "id": "A348905",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(16) (Gu\u00f0mundsson, Dec 2022; offset 1)",
+  "approach": "Brute force is impossible (17! is about 3.6e14). The only route is backward search through images of the pop-stack map: permutations needing n-1 passes have their whole orbit inside the iterated images, using Claesson-Gu\u00f0mundsson style preimage counting. The expert who wrote the k-pass enumeration methods already pushed this to n=16, and each term costs about 13x more.",
+  "second_method": "Two different algorithms: forward iteration over a restricted class versus backward preimage counting, with all of a(1)-a(16) reproduced.",
+  "est_cost_next_term": "Likely tens to hundreds of CPU-hours with the best known method",
+  "risks": "Recently extended by experts. There is no polynomial-time structure known for the maximal-pass permutations."
+ },
+ {
+  "id": "A354493",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(9) (Shamsgovara, RAMiCS 2023, heavy dedicated enumeration)",
+  "approach": "Count lattices with 10 elements (about 1.3e6) and enumerate distributive semigroup operations on each with a custom SAT/CSP search plus isomorphism reduction. The count grows about 35x per term (a(10) would be about 3e10 quantales), which is far beyond 4 CPU-hours.",
+  "second_method": "Mace4 with isofilter versus a custom lattice-by-lattice backtracker.",
+  "est_cost_next_term": "Thousands of CPU-hours",
+  "risks": "Recent heavy expert computation with an enormous next count."
+ },
+ {
+  "id": "A002841",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(17) (Goedgebeur, Sep 2021; offset 3, i.e. 34 edges)",
+  "approach": "Generate self-dual polyhedra with 36 edges (19 vertices, 19 faces). plantri generating all 3-connected planar graphs at that size is enormous (more than 1e11 graphs), and no formula exists. A dedicated self-dual generator, e.g. via antimorphism-based construction (Smith-Tutte / Servatius-style), would be needed, which is a research project.",
+  "second_method": "plantri -p with dual-isomorphism testing (nauty) on a filtered subset versus a specialized self-dual generator.",
+  "est_cost_next_term": "Likely hundreds of CPU-hours or more",
+  "risks": "Expert extended it recently, and the generation cost explodes."
+ },
+ {
+  "id": "A006245",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(16) (G\u00fcnter Rote, Dec 2021, NumPSLA; arXiv 2503.02336)",
+  "approach": "Rote's sweep / transfer-matrix over cutpaths of pseudoline arrangements. a(17) needs about 10^3x more state space than a(16).",
+  "second_method": "Felsner-Valtr / Kawahara ZDD-based (PiDD) counting versus a Rote-style sweep.",
+  "est_cost_next_term": "Far beyond 4 CPU-hours (Rote's a(16) was already a major computation)",
+  "risks": "A recent expert record with exponential growth in states."
+ },
+ {
+  "id": "A002845",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(31) = 9,473,431,479 (Irvine, Feb 2019)",
+  "approach": "Iteratively build the sets of distinct tower values using Goebel-Nederpelt / Guy-Selfridge canonical forms (exponent-tree representations) and deduplicate. a(32) is about 2.3e10 distinct values that must be stored or deduplicated, which means hundreds of GB of memory/disk and much more than 4 CPU-hours.",
+  "second_method": "Reshetnikov's C# library versus an independent canonical-form plus external-sort implementation.",
+  "est_cost_next_term": "Tens to hundreds of CPU-hours plus very large memory/disk",
+  "risks": "Memory-bound, and the comparison of tower values is subtle."
+ },
+ {
+  "id": "A055550",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(19) (Greathouse 2011, from Feitsma's base-2 pseudoprime list up to 2^64, which is about 1.8e19)",
+  "approach": "a(20) needs all base-2 pseudoprimes below 1e20, beyond Feitsma's 2^64 enumeration, which took many CPU-years with sophisticated methods.",
+  "second_method": "Feitsma-Galway method versus a Pinch-style independent search.",
+  "est_cost_next_term": "CPU-years",
+  "risks": "A famous hard computation with no shortcut."
+ },
+ {
+  "id": "A077644",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=11140086260 (data n=0..20; last extension 2014, based on Johansson's p(10^20)). No b-file.",
+  "approach": "You do not need p(10^n) exactly, only its number of digits. Compute floor(log10 T1(N))+1, where T1(N) = 2*sqrt(3)/(24N-1)*(1-1/mu)*e^mu with mu = pi*sqrt(24N-1)/6 is the leading Rademacher (k=1) term. Use 60-80 digit precision. The relative error from the tail is about exp(-mu/2), which is astronomically small, so the result is rigorous unless the fractional part of log10 is within 1e-40 of an integer. I ran a quick Decimal script and it reproduced a(0)..a(20) exactly. It gives a(21)=35228045955, a(22)=111400862779, a(23)=352280459736, a(24)=1114008627986, a(25)=3522804597567, with fractional parts 0.08, 0.21, 0.40, 0.66, 0.59, all well away from integer boundaries. Terms up to n of about 100 or more are trivial.",
+  "second_method": "Recompute independently with mpmath/Arb (arb_partitions_p or a 2-3 term Rademacher sum with Lehmer's explicit tail bound) in a different language. Also compute p(10^n) exactly with FLINT for n<=12 to check the digit counts.",
+  "est_cost_next_term": "Under a second for dozens of terms.",
+  "risks": "Editors may want a stated error-bound argument (cite Lehmer/Rademacher tail bounds). Make sure the fractional part is not near 0 or 1 for any reported term."
+ },
+ {
+  "id": "A141043",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(17)=123473176 (data n=1..17). The C program in the entry uses 32-bit int, which explains why it stopped there. No b-file.",
+  "approach": "Exact DP with big integers. The state is the last three values (x_{i-2}, x_{i-1}, x_i). The next value must exceed max(x_{i-1}, x_{i-2}), so 2D prefix sums handle the transitions. That is O(n^4) or better, so n up to about 150 takes seconds in Python. Paul Barry's conjectured closed form a(n) = Sum_k C(k,n-k)*C(2n-k,n) matches all 17 known terms (checked), and brute force matches n=1..7.",
+  "second_method": "Three independent methods: brute force over all sequences for n<=9 or 10, the DP, and Barry's binomial sum. If they agree to n=200, that also gives strong evidence for the conjecture.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "Low. The DP in the entry has a slightly odd form, so verify the definition carefully (the strict > constraints for i-2 and i-3). This may be an easy b-file contribution rather than anything substantial."
+ },
+ {
+  "id": "A006801",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(23)=1513003529 (data n=1..23, David Bevan 2011). No b-file in the local entry.",
+  "approach": "Use Bevan's recurrence from the %t line: a(n,k) = Sum_{j=k-1..n-k} (j-k+2)*a(n-k,j), with a(n) = Sum_k a(n,k), memoized with big integers. I ran it and it reproduces all 23 terms. Next terms: a(24)=4027400172, a(25)=10720366721, a(26)=28536092707, a(27)=75959024174. A b-file to n=1000 is easy.",
+  "second_method": "Brute-force enumeration of directed compact (directed, d-diagonally convex) site animals by growing fixed polyominoes and testing the property, for n<=16 or so. Also expand the rational/algebraic GF of Bhat et al. (1986) if it is available.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "Low. The recurrence is Bevan's (proved in his directed d-diagonally convex work). The only check needed is that the brute-force definition matches."
+ },
+ {
+  "id": "A005966",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(11)=8874072, i.e. 22 nodes (Sean Irvine 2016, using geng -cD3 | planarg | multig, which does not scale). He used connected graphs (-c), although the name does not say connected.",
+  "approach": "Generate cubic planar maps as duals of triangulations with plantri, allowing multiple edges and loops in the dual (a bridge in the cubic graph corresponds to a dual loop). Check which plantri options cover connectivity 1 and multi-edges. Drop maps whose cubic dual has loops, take a nauty canonical form of the underlying multigraph (via a subdivided simple graph), and dedupe. Alternative: start from simple planar cubic graphs (plantri), add digon chains on edges, and count with Burnside over the automorphism group, treating necklaces of digons separately. Estimated a(12) is about 8e7.",
+  "second_method": "Generate all connected cubic loopless multigraphs at 24 vertices with a different generator (Brinkmann-Goedgebeur-McKay cubic multigraph generator, or genreg in multigraph mode), filter with planarg, and count. This can be sharded with res/mod on GitHub Actions. Also confirm both pipelines reproduce a(1)..a(11).",
+  "est_cost_next_term": "Roughly 1-4 CPU-hours for a(12) with the plantri route, plus memory for deduping about 1e8 canonical forms. a(13) is likely too much.",
+  "risks": "plantri option semantics for loops/multi-edges/connectivity-1 duals. Deduping maps to graphs takes a lot of memory. Ambiguity over connected vs not connected (follow Irvine's convention). The tools are not installed locally (nauty and plantri need building)."
+ },
+ {
+  "id": "A058227",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(8)=14200 (data n=1..8). The author's own %F defines a(n) = d(V)*Sum_{k=1..d(G)} k*(2^k-1) with d(V)=4. Irvine added a closed form as a conjecture.",
+  "approach": "Evaluate a(n) = 4*Sum_{k=1..n} k*(2^k-1) = (8n-8)*2^n - 2n^2 - 2n + 8. This gives a(9)=32596, a(10)=72180, and so on.",
+  "second_method": "Check the closed form against the summation, and try to reconstruct the graph interpretation: build the optimal degree-4 circulant graphs C_{2d^2+2d+1}(d,d+1) and compute the path/edge statistic for small d to see whether it reproduces 4..14200.",
+  "est_cost_next_term": "Trivial.",
+  "risks": "The definition is obscure or ill-posed (the per-distance counts 2^k-1 do not match 4k nodes at distance k in dense Gaussian networks). Terms would come only from the author's formula and could not be verified combinatorially. Low value, and editors may prefer to leave it alone."
+ },
+ {
+  "id": "A146971",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(10)=3035127766 (John Tromp 2008 bitboard program; Branicky's Python program is linked but added no terms). No literature found with more terms.",
+  "approach": "Exhaustive search for a(11) (estimated around 7e10 from the term ratio of about 21-23), using bitboard closure and the D4 symmetry (count orbit representatives, weighting by orbit size). Pruning from the tightness of the perimeter bound: every set of size n must span via perimeter-preserving merges, so any partial placement whose closure loses perimeter can be cut, and every row and column must be reached. A better route is a DP over internally spanned rectangles with a canonical hierarchical decomposition (as with permutation matrices giving Schr\u00f6der numbers), but non-unique decompositions make that delicate.",
+  "second_method": "Two independent programs: a symmetry-reduced brute-force bitboard search, and the rectangle-hierarchy DP or a row-by-row transfer/search. Cross-check both on n<=10, and against Schr\u00f6der numbers for the permutation-matrix subset.",
+  "est_cost_next_term": "a(11): roughly 2-20 CPU-hours brute force depending on pruning (shardable on Actions). The DP could be minutes if it can be made correct.",
+  "risks": "Counts grow about 20x per term, so a naive method may exceed budget. Getting the DP's canonical decomposition right is subtle."
+ },
+ {
+  "id": "A071605",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(13) (Stephen Silver 2013, GAP table of marks of S13). a(14) needs S14, whose table of marks is too heavy.",
+  "approach": "Count pairs generating a transitive group, t(n), via Dixon's log/exp formula. Sign-weighted versions (sign is multiplicative over orbits) separate parity classes and so split pairs generating A_n from pairs generating S_n. Then subtract, for each transitive subgroup class G of S14 other than A14/S14 (63 transitive groups of degree 14 in GAP's library, largest S7 wr S2 of order about 5e7), phi2(G)*[S14:N(G)] split by parity. phi2(G) is the number of generating pairs of G, computed in GAP by M\u00f6bius inversion over G's table of marks or subgroup lattice.",
+  "second_method": "Validate the pipeline by reproducing a(5)..a(13). Independent check: use the identity a(n)=2*A001691(n), or compute phi2 by a different route (direct maximal-subgroup inclusion-exclusion for the large wreath products).",
+  "est_cost_next_term": "Probably 1-several CPU-hours of GAP, dominated by phi2(S7 wr S2) and phi2(S2 wr S7). Uncertain.",
+  "risks": "GAP is not installed. The sign-weighted transitive counting needs careful derivation. Tables of marks for large imprimitive groups may be slow or memory-heavy. The method has many steps, so errors are easy."
+ },
+ {
+  "id": "A238987",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(17)=208281537572 (data n=1..17, from Johansson-Nakamura 2013 functional-equation method). No b-file; no later source found.",
+  "approach": "Adapt the Johansson-Nakamura functional-equation/insertion-encoding scheme, or the Conway-Guttmann-Zinn-Justin transfer algorithm for 1324-avoiders, to track up to one occurrence. Direct generation is impossible: there are about 1e11 avoiders at n=17 and a(18) is about 1.6e12.",
+  "second_method": "Brute force for n<=13 or 14 against the adapted algorithm. Also check the avoider count (A061552) from the same code.",
+  "est_cost_next_term": "Unknown. It needs substantial algorithm development; the adapted CGZJ algorithm probably runs for hours to days with large memory.",
+  "risks": "An expert-computed hard pattern class, with no simple published method for exactly one occurrence. High development effort."
+ },
+ {
+  "id": "A008980",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(12)=3103896536 (Sean Irvine 2018). Coquereaux-Zuber (arXiv:1507.03163) and the TaitCurves code exist, but nothing beyond 12 was found for oriented plane curves.",
+  "approach": "Generate 4-regular planar maps with 13 vertices (duals of quadrangulations via plantri) that have a single straight-ahead circuit. For each, count the inequivalent choices of outer face and orientation up to map automorphisms. Alternatively, count rooted Gauss words or meander-like objects and correct with Burnside.",
+  "second_method": "Gauss-diagram (chord-diagram) enumeration with a planarity test, compared against the plantri map route, reproducing a(0)..a(12) first.",
+  "est_cost_next_term": "a(13) is estimated around 2.8e10 curves, more than 10 CPU-hours unless only orbit representatives are generated. Probably well over budget.",
+  "risks": "Growth of about 9x per term. Symmetry handling (oriented circle and oriented plane) is easy to get wrong. Irvine may already have pushed the feasible limit."
+ },
+ {
+  "id": "A055551",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(19)=48961462 (Amiram Eldar 2019, from the Feitsma-Galway base-2 pseudoprime tables up to 2^64).",
+  "approach": "a(20) needs every base-2 Euler-Jacobi pseudoprime below 1e20, which is beyond 2^64 (about 1.8e19). That means extending the Feitsma enumeration, which took massive distributed compute.",
+  "second_method": "None practical. One would need Feitsma-style enumeration plus an independent Pinch-style construction.",
+  "est_cost_next_term": "Thousands of CPU-years or more.",
+  "risks": "Infeasible."
+ },
+ {
+  "id": "A162165",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "Data shows a(0)..a(18). There is no b-file. The sequence is a finite polynomial of degree 37^2 = 1369, so 1370 nonzero terms exist and the data is just cut off.",
+  "approach": "Exact integer expansion of the Poincare polynomial prod_{k=1..37}(1-x^(2k))/(1-x) = prod_{k=1..37}[2k]_x. A quick Python check reproduced a(0)..a(18) exactly and gave the next terms: a(19)=245079701022803, a(20)=678328100678917, a(21)=1819512063026281. A full b-file of 1370 terms takes under 1 second.",
+  "second_method": "Count signed permutations of 37 by Coxeter length (inversion statistic for type B) with an independent DP: insert elements one at a time and track the length distribution. Or expand the product in PARI or Sage and compare all 1370 coefficients. Check the symmetry a(k)=a(1369-k) and that the coefficients sum to 2^37 * 37!.",
+  "est_cost_next_term": "< 1 second for the entire finite row",
+  "risks": "Low value: these are trivially extendable truncated rows. Editors may accept a b-file but call it routine. a(0)..a(36) are identical to A162389 (D_37); make sure the B_37 polynomial is used beyond degree 36."
+ },
+ {
+  "id": "A162389",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "Data shows a(0)..a(18). There is no b-file. The sequence is a finite polynomial of degree 37*36 = 1332.",
+  "approach": "Exact expansion of [37]_x * prod_{i=1..36}[2i]_x. A quick check reproduced the data. a(19..21) match the B_37 values, because B_37 = D_37 * (1+x^37). The two rows first differ at degree 37: at index 37, D gives 599336041311515497402 and B gives 599336041311515497403. A full b-file of 1333 terms takes under 1 second.",
+  "second_method": "Independent DP over even-signed permutations using the type-D length statistic (inv + nsp). Or check the identity B_37(x) = D_37(x)*(1+x^37) against an independently computed B_37, plus the palindromic symmetry and that the coefficients sum to 2^36 * 37!.",
+  "est_cost_next_term": "< 1 second",
+  "risks": "Same as A162165: low novelty, and the divergence from B_37 at degree 37 needs care."
+ },
+ {
+  "id": "A172144",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(3)..a(8) = 1,3,4,41,706,28287. There is no b-file. A comment says the values came from randomly scattering points on S^2, so they are not certified; a(8) could even be an undercount. No later work found.",
+  "approach": "Start from the complete catalogue of realizable uniform rank-3 oriented matroids for n=9 (and later n=10): Aichholzer's order-type database or Finschi's OM catalogue (about 1.6e5 classes at n=9, about 1.4e7 at n=10). For each class, the number of S_n-orbits in its reorientation class is a double-coset count S_n \\ W / Aut, where W = Z2^n x| S_n is the hyperoctahedral group. Compute it from the automorphism group with Burnside, or directly: apply all 2^n reorientations and canonicalize under S_n with a nauty-style canonical form or a lex-min search pruned by automorphisms. Sum over classes. First re-certify n<=8 against the data; my quick sampling check reproduced a(4)=3.",
+  "second_method": "(a) Enumerate explicitly: generate every labeled reorientation of each class, canonicalize under S_n by brute force with pruning, and count distinct canonical forms. (b) Use the Burnside/double-coset formula from automorphism groups computed separately (e.g. in GAP). For n<=7, also compare with dense random-point sampling.",
+  "est_cost_next_term": "n=9: minutes to about 1 CPU-hour. n=10: probably several CPU-hours across GitHub Actions shards, mostly spent on file input and automorphism computation.",
+  "risks": "The conventions must match the data: whether chi and -chi count as distinct, and exactly which permutation action is used. Validate on n<=8 first. The realizability classification for n=9 and n=10 depends on the external database being correct and complete (Aichholzer's database is standard). Database download size for n=10 is about 1e8 bytes."
+ },
+ {
+  "id": "A354498",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(1)..a(9) from Shamsgovara's catalogue (LINZ2022 and RAMiCS 2023). No n=10 result found on the web.",
+  "approach": "A next term would need a Mace4/SAT/custom enumeration of quantale multiplications over all 37622 lattices on 10 elements, up to isomorphism. Two-sided quantales are the most constrained case, but the count grows about 15x per step, so roughly 1e8 objects at n=10.",
+  "second_method": "Recount with a different solver (custom canonical-augmentation search vs. Mace4 or a SAT solver with symmetry breaking), checking that the counts per lattice agree.",
+  "est_cost_next_term": "Likely hundreds to thousands of CPU-hours. The expert enumeration to n=9 already used heavy compute.",
+  "risks": "Expert-computed recently with specialized tools. n=10 is far beyond 4 CPU-hours."
+ },
+ {
+  "id": "A354497",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(1)..a(9) from Shamsgovara 2022/2023. No n=10 found.",
+  "approach": "Same as the other quantale entries: enumerate strictly left-sided quantales on all lattices of order 10. About 4e7 or more objects expected, with heavy search over all lattices.",
+  "second_method": "An independent solver (SAT/Mace4 vs. custom backtracking), cross-checked against counts per lattice.",
+  "est_cost_next_term": "Hundreds of CPU-hours or more",
+  "risks": "Recent expert enumeration. Infeasible within budget."
+ },
+ {
+  "id": "A354496",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(1)..a(9) from Shamsgovara 2022/2023. No n=10 found.",
+  "approach": "Enumerate left-sided quantales on all 37622 lattices of order 10. Roughly 2e8 or more objects.",
+  "second_method": "An independent solver, with per-lattice cross-checks.",
+  "est_cost_next_term": "Hundreds to thousands of CPU-hours",
+  "risks": "Infeasible. Same expert source."
+ },
+ {
+  "id": "A354494",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(1)..a(9) = ..., 440735463 from Shamsgovara 2022/2023. No n=10 found.",
+  "approach": "Enumerate semi-unital quantales on order-10 lattices. The count grows about 40x per step, so about 2e10 at n=10.",
+  "second_method": "An independent solver, with per-lattice cross-checks.",
+  "est_cost_next_term": "Thousands of CPU-hours",
+  "risks": "Infeasible. Fast growth and expert-computed."
+ },
+ {
+  "id": "A225823",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(2)..a(10). a(10) was added in 2013 and computed on an HP Integrity Superdome (Paech). The 2015 Paech dissertation is the last source and may hold related data.",
+  "approach": "Enumerate hopping sequences on four-colored rooted trees (strong-coupling expansion of the Falicov-Kimball model) with a graph-based method. Next term a(11) ~ 7e15 by growth ratio; it needs a much smarter counting scheme (DP over rooted trees with state compression) that nobody has designed yet.",
+  "second_method": "A direct brute-force simulation of hopping sequences for small n against a tree-DP method, cross-checked on a(2)..a(10).",
+  "est_cost_next_term": "Unknown and likely very large. The last term needed a 32-socket server.",
+  "risks": "The definition is physics-specific and underspecified in the entry; it relies on a Haskell thesis code. Hard to reproduce, and heavy compute was already used."
+ },
+ {
+  "id": "A198761",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(2)..a(9). a(8) and a(9) were added in 2012 by Paech. The 2015 dissertation may contain more.",
+  "approach": "Same hopping-sequence enumeration as A225823, but for the Hubbard model, where both colors are mobile, so it is even larger. a(10) ~ 5e16 by growth.",
+  "second_method": "Brute force vs. tree-DP, cross-checked on known terms.",
+  "est_cost_next_term": "Very large or unknown",
+  "risks": "Complex physics definition, specialized code, and exponential growth. Not a good target."
+ },
+ {
+  "id": "A111916",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(2)..a(15) (Yutsis graphs on 30 vertices = 838931116609), from Van Dyck, Brinkmann, Fack and McKay (2005).",
+  "approach": "Generate all connected cubic graphs on 32 vertices with genreg or snarkhunter (about 4e14) and test each for a vertex partition into two induced trees. Alternatively, construct directly by gluing pairs of max-degree-3 trees with n+2 cross edges, with canonical augmentation. The output alone would be about 4e13 graphs.",
+  "second_method": "The two generation routes (filter all cubic graphs vs. build directly from tree pairs) should agree.",
+  "est_cost_next_term": "Far more than 1e5 CPU-hours",
+  "risks": "Expert-computed by the authors of the cubic-graph generators. The next term means enumerating about 1e13-1e14 objects. Infeasible."
+ },
+ {
+  "id": "A056642",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(10)=13480967630 (offset 1; a(9), a(10) by Gordon Royle in 2006). No b-file. A web search found no labeled counts for n>=11. The 2021 paper arXiv:2112.03788 gives asymptotics only.",
+  "approach": "Removing point n from a labeled linear space on [n] leaves a linear space on [n-1]. The original is recovered by choosing which lines get extended by the new point, and those lines must be pairwise disjoint. That gives a(n) = sum over unlabeled linear spaces S on n-1 points of (n-1)!/|Aut S| * D(S), where D(S) counts sets of pairwise disjoint lines in S (the empty set included). I checked this recursion with a quick labeled Python enumeration and it reproduces 1,1,2,6,32,353,8390,433039. Plan: generate unlabeled linear spaces by the same one-point extension, which enumerates independent sets in the line-intersection graph. Remove isomorphs with nauty canonical forms of the point-line incidence graph, which also give |Aut|. Then sum the weighted D(S). a(11) and a(12) need the 5250 spaces on 10 points and the 232929 on 11 points, so they are cheap. a(13) needs the 28,872,973 spaces on 12 points. Use 128-bit integers for a(13).",
+  "second_method": "(1) Check the unlabeled counts at each level against A001200 (5250, 232929, 28872973; Betten & Betten 1999, Pietsch 1995). (2) Compute a(n) a second way, directly as the sum over unlabeled n-point spaces of n!/|Aut|, with automorphism groups from a different tool (bliss or Sage) than the one used for the extension sum. (3) For a(11), a pure labeled orbit-free DP or a C port of the verified Python recursion, run on shards, could be feasible: about 1e13 objects is too many to enumerate, but the last level could be counted rather than enumerated.",
+  "est_cost_next_term": "a(11) and a(12): seconds to minutes. a(13): roughly 0.5-2 CPU-hours for extending 232929 spaces and canonicalizing about 2.9e7 incidence graphs, which shards well. a(14) needs all spaces on 13 points and is likely infeasible.",
+  "risks": "Low. Point to watch: canonicalization memory for 28.9M certificates. This can be avoided by canonical augmentation (McKay), or by sharding on the parent space plus a canonical-deletion test. Integer overflow at a(13) needs 128-bit arithmetic."
+ },
+ {
+  "id": "A002851",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "Through 2n=40 (index n=20, 8832736318937756165), from Robinson-Wormald 1983 by counting. Generation-based counts (Brinkmann-Goedgebeur-McKay) reach only about 32 vertices. A web search found no published value for 42 vertices.",
+  "approach": "Burnside/Polya counting rather than generation, following Robinson & Wormald (Numbers of cubic graphs, JGT 1983). For each cycle type of S_{2n}, count the 3-regular simple graphs fixed by it. Fixed graphs are unions of edge orbits: a chord orbit inside a k-cycle adds degree 2 (or 1 for the diameter when k is even), and an orbit between a k-cycle and an l-cycle adds lcm(k,l)/k. Handle the large fixed-point and 2-cycle parts with labeled degree-constrained generating functions, combine with DP over the remaining cycles, then take the inverse Euler transform to get connected counts. Most partitions of 42 contribute nothing because their cycle structure is restrictive. Compute time is modest; the main cost is a careful implementation.",
+  "second_method": "Reproduce all known terms n<=20 together with the disconnected sequence A005638 as a consistency check. Do an independent implementation using different decomposition orders: a labeled count of sigma-fixed graphs by an explicit transfer-matrix DP over cycles versus the Robinson-Wormald recurrences. A third check is to compare small-n terms against exhaustive generation with genreg or snarkhunter-style cubic generators (up to 24-26 vertices).",
+  "est_cost_next_term": "Probably minutes to an hour of CPU once implemented. Implementation and debugging effort is high: days of careful work.",
+  "risks": "Algorithmic complexity and correctness risk are high. Experts may already have unpublished or OEIS-unrecorded extensions, so check whether A005638 has a b-file beyond n=40, since that would give A002851 for free via the inverse Euler transform. Subtle errors in the cycle-type contributions are likely unless every known term is matched."
+ },
+ {
+  "id": "A007712",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(15)=25717118338 (Bersani 2008). Bersani's page was last updated in 2014 and the 2010 Integers paper exists. No b-file.",
+  "approach": "Generate winning Mousetrap decks backward (reverse simulation from the removal order), simulate the reformed deck, and count. Brute force over 16! (about 2.1e13) is too slow for a 4-hour budget. Backward generation helps only if winning decks are a small fraction, and a(15)/15! is about 2%, so there are likely more than 1e11 candidate decks at n=16.",
+  "second_method": "An independent forward brute force with pruning on a different code base, sharded by the first two cards, and checked against all known terms up to n=13.",
+  "est_cost_next_term": "Probably tens to hundreds of CPU-hours for a(16) with a reasonable backward generator.",
+  "risks": "The exact definition is ambiguous: a(2)=2 does not match the naive 'winning deck whose reformed deck wins' reading, so small terms must be reproduced first. The cost is likely well beyond budget."
+ },
+ {
+  "id": "A003111",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(12) for Z_25 (Shieh, 2006). A search found no published value for Z_27.",
+  "approach": "Count orthomorphisms of Z_27 (a toroidal semi-queens variant) using backtracking with symmetry (multipliers, translations) plus meet-in-the-middle, or a DP over column and diagonal bitmasks. The expected value is about 1.5e17 (Eberhard-Manners-Mrazovic asymptotic), a #P permanent-like count.",
+  "second_method": "Compute TSQ(27)/27 by an independent solver, or check divisibility and congruence constraints (b(n) divisible by n for composite n, divisibility by 3), plus a Monte Carlo estimate of the count.",
+  "est_cost_next_term": "Probably thousands of CPU-hours or more. Z_25 already needed substantial dedicated compute.",
+  "risks": "Far beyond budget, with no known shortcut."
+ },
+ {
+  "id": "A001532",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(10)=52980624 (W. Lan, 2010).",
+  "approach": "Enumerate self-dual threshold functions (weighted majority games) of 11 variables up to NP-equivalence. This needs LP-based enumeration of threshold functions of 11 variables, a famous hard problem (threshold functions of 10 variables were only counted recently with heavy compute).",
+  "second_method": "Check the hyperplane-section (Brandenburg-Meroni) correspondence with an independent oriented-matroid enumeration.",
+  "est_cost_next_term": "Far beyond 4 CPU-hours: likely CPU-years.",
+  "risks": "A famous hard problem."
+ },
+ {
+  "id": "A001928",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "Through n=16 (the inverse Euler transform of A001930, unlabeled topologies, which Brinkmann-McKay 2005 computed to n=16).",
+  "approach": "This would need unlabeled quasi-orders/topologies on 17 points, which requires posets on 17 points. Those are unknown: A000112 stops at n=16 after heavy compute.",
+  "second_method": "The inverse Euler transform of an independently computed A001930(17).",
+  "est_cost_next_term": "CPU-years.",
+  "risks": "An expert frontier problem."
+ },
+ {
+  "id": "A007192",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(22)=31. a(23) is open, with upper bound 34. Values for several larger n are known from constructions, but the sequence stops at the first unknown value.",
+  "approach": "a(23) needs a proof of minimality: show that no broadcast graph on 23 vertices with broadcast time 5 has fewer than the best known number of edges. That means exhaustive search or SAT over graphs with about 30 edges and broadcast-scheme existence for every originator, which is a doubly-exponential search.",
+  "second_method": "Independent SAT and ILP encodings of the broadcast-schedule constraints.",
+  "est_cost_next_term": "Unknown and likely enormous. This is an open research problem.",
+  "risks": "Open research problem with no feasible approach in budget."
+ },
+ {
+  "id": "A151830",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(16) (Luther & Mertens 2011, heavy parallel compute).",
+  "approach": "Redelmeier/Aleksandrowicz-Barequet enumeration, or Luther-Mertens counting of proper polycubes. a(17) is about 8e15 and enumeration runs at about 1e9 animals/s.",
+  "second_method": "Two independent methods: Redelmeier enumeration and the proper-dimension decomposition using Barequet-Rote formulas for DX(n,n-k).",
+  "est_cost_next_term": "About 100+ CPU-days.",
+  "risks": "An expert frontier problem, extended with heavy compute."
+ },
+ {
+  "id": "A151831",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(15) (Luther & Mertens 2011).",
+  "approach": "Same as for 4D. a(16) is about 6e16, far beyond budget, even using proper-polycube decompositions and known DX(n,n-k) formulas.",
+  "second_method": "Redelmeier enumeration versus the proper-dimension decomposition.",
+  "est_cost_next_term": "CPU-years.",
+  "risks": "A record-level expert computation."
+ },
+ {
+  "id": "A151833",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(14) (Luther & Mertens 2011).",
+  "approach": "a(15) = sum_k C(7,k) DX(15,k). It needs proper polycube counts DX(15,k) for k<=7, while the closed formulas cover only k near n-1 (n-1 down to about n-6). The low-k terms require huge enumerations.",
+  "second_method": "An independent enumeration of DX(15,k) versus the Barequet-Shalah formulas for the high-k terms.",
+  "est_cost_next_term": "CPU-years.",
+  "risks": "A record-level expert computation."
+ },
+ {
+  "id": "A002876",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=239 (Robillard 1970). There is no b-file and no extension. No later computation found.",
+  "approach": "I checked the decomposition by hand for n<=5 and it gives 1,2,4,8,16: a(n) = sum over k<=n of sum over linear spaces S on k points (A001200: 1,1,2,3,5,10,24,69,384,5250,232929,28872973 for k=1..12) of the number of Aut(S)-orbits of positive integer weight vectors with sum n. The orbit count is the x^n coefficient of the cycle index Z(Aut(S)) with x_i -> x^i/(1-x^i). Generate the linear spaces (pairwise balanced designs with blocks of size >=2 that cover every pair exactly once) by orderly or canonical-augmentation generation, or take the Betten-Betten data. Get Aut(S) from nauty on the point-line incidence graph. a(9)-a(11) need at most 232929 spaces, which takes seconds to minutes. a(12) needs all 28.9M spaces on 12 points, probably 1-4 hours in C with nauty.",
+  "second_method": "Enumerate weighted linear spaces directly: for each space, list all weight vectors, canonicalize the incidence graph with the weights as vertex colours (nauty/Traces), and dedupe. Compare against the Burnside/cycle-index count. Also confirm that the generator reproduces A001200(k) for every k and that both methods give the known a(1..8).",
+  "est_cost_next_term": "a(9), a(10): under 1 minute. a(11): minutes. a(12): about 1-4 CPU-hours, dominated by generating 28.9M linear spaces on 12 points.",
+  "risks": "Robillard's exact definition has not been read; it was inferred, but it matches all of a(1..5) and should be checked against a(6..8)=36,85,239 before trusting. Generating the 12-point spaces correctly is the main engineering risk, so check the count against 28872973."
+ },
+ {
+  "id": "A001997",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(25) (Wilson 2001). The directed trail counts A006817 reportedly go to n=28 in the data and n=31 in a b-file, and Conway-Guttmann 1993 (hep-lat/9211063) enumerated trails to 31 steps. So A001997(26..31) is probably derivable but has not been added.",
+  "approach": "Burnside over the 16-element group G = D4 x (path reversal) acting on directed trails up to translation: a(n) = (1/16)[T(n) + sum over non-identity g of Fix_g(n)], with T(n) = A006817(n). The symmetric trails (fixed by a reflection, a rotation, or reversal composed with a symmetry) are fixed by their half-length prefix, so enumerating about 13-16 steps by DFS is trivial. Check the formula against a(0..25) first. For a computation that does not lean on the literature, also run a direct DFS for T(26) and maybe T(27): about 1e11-1e12 trails after fixing the first step and first turn. With a bitboard edge-occupancy DFS split into 30-minute GitHub Actions shards this is roughly 1-4 CPU-hours for n=26.",
+  "second_method": "Directly count orbits for small n by canonical-form hashing to validate the Burnside fixed-point code. For new n, use two independent sources for T(n): our own DFS (n=26, 27) and the Conway-Guttmann/A006817 transfer-matrix values (to n=31).",
+  "est_cost_next_term": "Fixed-point counts: seconds. With literature T(n), a(26..31) is immediate. Independent DFS for T(26): about 1-3 CPU-hours. T(27) is about 2.7 times that.",
+  "risks": "Getting A006817's b-file values without fetching from oeis.org (they can be read from the Conway-Guttmann paper). Normalization subtleties: whether A006817 roots at the origin and counts direction, and whether straight walks are included. Validate on known terms."
+ },
+ {
+  "id": "A001335",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(26) (Dobbelaere 2019). Jensen 2004 (J. Stat. Mech. P10008, cond-mat/0409039), Table 1, gives triangular-lattice polygon counts p_n for n=3..60. I checked that a(26) = 2*26*p_26 = 45807740881032 matches exactly, so a(27..60) = 2n*p_n is available from the literature now.",
+  "approach": "a(n) = 2n * p_n using Jensen's Table 1 (finite-lattice method), e.g. p_27=3329949535934 and p_28=12630175810968. Own computation: a simple transfer matrix or finite-lattice implementation on the triangular lattice can reproduce n up to about 30-34 within hours, as a partial independent check.",
+  "second_method": "Check the 2n*p_n normalization on all of n=3..26. Independently compute some new terms (e.g. n=27-30) with our own transfer-matrix code, and cross-check against A003289 via a(n)=6*A003289(n-1) if that sequence was extended, and against the Enting-Guttmann earlier series to n=29 or 58.",
+  "est_cost_next_term": "Literature transcription: minutes. Own transfer matrix to n of about 30: about 1-4 CPU-hours plus a substantial implementation effort.",
+  "risks": "The new terms come from the literature rather than our own computation. Transcription errors from the PDF table (use the arXiv source or Jensen's series files). An independent recomputation of the terms near 60 is out of reach."
+ },
+ {
+  "id": "A003036",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(15)=6 (n=3..15). Cuntz, 'Simplicial arrangements with up to 27 lines', DCG 2012 (arXiv:1108.3000), Fig. 4, classifies all of them to 27 lines. Stretchable counts without near-pencils for n=6..27 are 1,1,1,1,3,1,3,4,4,5,7,8,8,7,5,7,5,2,4,8,4,4. Adding 1 for the near-pencil reproduces OEIS n=6..15 exactly. That gives a(16..27) = 8,9,9,8,6,8,6,3,5,9,5,5.",
+  "approach": "Transcribe from Cuntz's Fig. 4 (with near-pencil +1) and cross-check against his invariant tables of stretchable arrangements (count of A(n,k) entries per n). Computing beyond 27 lines is infeasible: Cuntz reports about two weeks per PC for 26 lines, and 27 needed a parallel run.",
+  "second_method": "Gr\u00fcnbaum's 2009 catalogue of simplicial arrangements (plus Cuntz's 4 new ones at 22-25 lines) as an independent listing. A reimplementation of wiring-diagram enumeration for small n (up to about 20, where Cuntz reports seconds) to confirm a(16..20).",
+  "est_cost_next_term": "Literature: minutes. Own verification to n of about 20: under 1 CPU-hour once implemented. n=28: far beyond budget.",
+  "risks": "These are literature terms, not new computations. Conventions to check: real projective arrangements, near-pencil included, a(3)=1. The Fig. 4 counts must be matched against Cuntz's invariant table. The pdftotext extraction looked clean."
+ },
+ {
+  "id": "A001185",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(9)=13203 (Boyce 1967, a weak 1960s computation). No extension.",
+  "approach": "Once Boyce's definition of 'nontrivial Baxter permutation of length 2n-1' is recovered (Boyce 1967/1981 scans, or Baxter permutations related to commuting functions without a common fixed point), generate Baxter permutations of odd length via the reduced/complete correspondence. Reduced Baxter permutations of length n number 58202 at n=9, 326240 at n=10 and 1.88M at n=11, and are generated by a known recursive or generating-tree method. Then filter by the nontriviality condition. This takes seconds to minutes.",
+  "second_method": "Brute force on all permutations with pattern checks for small n, checked against all 9 known terms. A second, independent generator (generating tree versus a filtered permutation search), and a check of the companion sequence A001183 (0,2,2,18,66,...) under the same definition.",
+  "est_cost_next_term": "Seconds to minutes once the definition is known.",
+  "risks": "The definition is unknown. My quick tests did not match: Baxter derangements give 0,1,2,7,30,134, and doubly-indecomposable Baxter permutations give 0,0,0,2,20. The definition needs Boyce's paper, which is on oeis.org (rate-limited) or in Math. Algorithms 2 (1967). The old terms might contain errors."
+ },
+ {
+  "id": "A005646",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(12)=184321511 (Munafo 2010). His page gives only partial triangle-row data for N=13.",
+  "approach": "Munafo's inductive method extends N-1 grids by one column, prunes redundant rows and dedupes canonically. N=12 took 4.5 days on 8 cores. a(13) is about 35-40 times a(12), roughly 7e9 classes, so explicit enumeration is out of budget. A better route would be Burnside over S_N on labeled minimal separating families of bipartitions, but counting labeled minimal ones needs a nontrivial inclusion-exclusion over minimality and has no known efficient formula.",
+  "second_method": "Row sums of the A171871 triangle computed per row count R, using a different canonical augmentation (nauty on the column/row bipartite graph with row-complement symmetry).",
+  "est_cost_next_term": "Hundreds to thousands of CPU-hours by enumeration.",
+  "risks": "Combinatorial explosion. No clever counting method is known."
+ },
+ {
+  "id": "A005164",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(24) (Li\u00e9nardy 2022, from a conjectured multiple-contour-integral formula).",
+  "approach": "Directly enumerating ASMs of size 2n+1 with full D4 symmetry via a transfer matrix on the 1/8 fundamental domain is far from n=25 (about 5e31 objects). The only realistic route is to re-evaluate Li\u00e9nardy's conjectured contour-integral or qKZ formula, which he already pushed to n=24, so the next term would be both conjectural and expert-level work.",
+  "second_method": "Transfer-matrix count of the fundamental domain for small n, to check the formula only.",
+  "est_cost_next_term": "Unknown. Requires reimplementing an expert, conjecture-based method.",
+  "risks": "The terms rest on a conjectured formula. The entry was extended recently by an expert."
+ },
+ {
+  "id": "A003184",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(10)=52805196 (offset 1, so n=10; Luttsev 2014, via A001532).",
+  "approach": "a(n+1) = A001532(n+1) - A001532(n), and A001532(11) equals the number of NP classes of threshold functions of 10 variables. That is unknown; even the raw count of 9-variable threshold functions (Gruzling 2006) needed heavy methods, and classifying 10 variables is far beyond 4 CPU-hours.",
+  "second_method": "None practical.",
+  "est_cost_next_term": "Far beyond budget (CPU-years or more).",
+  "risks": "A famous hard threshold-function enumeration."
+ },
+ {
+  "id": "A002833",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(7)=1349228 (Muroga-Tsuboi-Baugh 1970, 8-variable enumeration).",
+  "approach": "The next term needs a classification of threshold functions in one more variable (9 variables) under the entry's equivalence, which is unclear from the entry. Enumerating 9-variable threshold functions (about 1.4e17 of them, Gruzling 2006) with classification is far out of budget.",
+  "second_method": "None practical.",
+  "est_cost_next_term": "Far beyond budget.",
+  "risks": "A hard threshold-logic problem. The exact definition and normalization are also unclear (the values do not match the standard threshold counts)."
+ },
+ {
+  "id": "A003055",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(10)=479 (Salvia 2015 / Vaisse webpage).",
+  "approach": "Enumerate homeomorphism classes of connected graphs with n edges (suppressing degree-2 vertices) and decide unit-distance planar realizability of each with subdivisions. Realizability needs real-algebraic or rigidity reasoning (Gr\u00f6bner/CAD or constructive embeddings) and cannot be decided automatically and reliably at scale. Even a(10) relies on hand or semi-manual analysis.",
+  "second_method": "Constructive numeric embeddings for positive certificates, and algebraic infeasibility proofs for negative ones.",
+  "est_cost_next_term": "Unbounded. Needs manual geometric proofs.",
+  "risks": "Realizability is undecidable in practice. The terms are error-prone (the history shows corrections)."
+ },
+ {
+  "id": "A007711",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=16 (20897040866280, Bersani 2008). No b-file. Bersani's site (last updated 2014) gives no non-modular counts for n>=17.",
+  "approach": "I confirmed the definition with a brute-force simulation that reproduces a(1..9) exactly. Deal n cards and count 1..n cyclically; when the card under the pointer equals the count, remove it and restart the count at 1 from the next card; the game is lost if the count passes n with no hit. a(n) = n! - W(n), where W(n) is the number of winning decks. Key fact: a winning deck is completely fixed by the order in which cards are removed. So count W(n) with a DFS over removal sequences. The state is the remaining positions, the pointer, and a forbidden-value set for each still-unfilled position: every position skipped at count k may not hold the value k. Choosing value c places it c positions ahead, provided c is not forbidden there and the skipped positions get new forbidden values. W(16) is about 2.6e10 leaves and W grows about 10x per step, so W(17) is about 3e11 and W(18) about 3e12. Use a bitmask C implementation, split into shards by the first 2-3 removal choices.",
+  "second_method": "(1) Direct forward simulation of every deck for n<=12-13, compared with the DFS. (2) Rerun the DFS against the known a(13..16) before going further. (3) A second, separately written forward search that builds the deck position by position with pruning (or uses a different shard order) for n=17. Both totals must agree.",
+  "est_cost_next_term": "a(17): about 0.5-2 CPU-hours in optimized C. a(18): about 10-20 CPU-hours, which fits 30-60 GitHub Actions shards.",
+  "risks": "Low. The definition is verified against the data. The main risk is an off-by-one in wrap-around or pointer handling after a removal, which checks against the known a(1..16) will catch. a(n) needs 64-bit (a(17) is about 3.5e14, fine)."
+ },
+ {
+  "id": "A082789",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "n=10 (3180571; Forbes-Grannell-Griggs 2004 enumerated up to 10 blocks). The related generator sequence A082790 is known to n=12. No published value of A082789(11) found.",
+  "approach": "Equivalent to counting linear 3-uniform hypergraphs with n edges and no isolated vertices. These are bipartite incidence graphs: n block vertices of degree exactly 3, point vertices of degree >=1, and any two vertices on the same side share at most one neighbour (no 4-cycles). Use nauty genbg with the block side degree fixed at 3, points of degree >=1, and -Z1 (at most one common neighbour), for each point count p from 7 to 33. Split work with genbg's res/mod. Count only, with no output (-u). Expect about 50-60M classes for n=11. Alternative: custom canonical augmentation (add one block at a time, canonical labelling with nauty or Traces).",
+  "second_method": "Validate the pipeline by reproducing a(1..10) and A082790(11)=479238 and A082790(12) (points of degree >=2 only, via the degree bound). Then an independently written canonical-augmentation program in C or Sage that adds blocks, giving the same total and the same counts per point count p.",
+  "est_cost_next_term": "a(11): about 1-4 CPU-hours with genbg (many degree-1 points make genbg less efficient; shard by p and res/mod). a(12) (about 1e9) is probably too much.",
+  "risks": "genbg efficiency is uncertain when p is large with mostly degree-1 points (up to 33 points). Make sure -Z1 applies to the intended side. nauty is not installed locally yet (easy to build). The term may appear in a recent paper not found yet."
+ },
+ {
+  "id": "A132346",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "n=6 (18). The companion A048872 (arrangements that are not a pencil) has terms through n=9: 1,2,4,17,143,4890,460779 for n=3..9, from Table 5.6.1 of the 2017 Handbook.",
+  "approach": "A132346(n) = A048872(n) + 1 for n>=3, the +1 being the pencil (all lines through one point). This matches n=3..6 (2,3,5,18). So a(7)=144, a(8)=4891, a(9)=460780 follow straight from the Handbook data. To confirm independently, enumerate all arrangements of n<=8 pseudolines, simple and non-simple, in the projective plane up to isomorphism. Use wiring diagrams or local sequences with a canonical form under relabelling and reflection. Every arrangement of <=8 pseudolines is stretchable (Goodman-Pollack), so pseudolines equal lines up to 8.",
+  "second_method": "Independent enumeration of projective pseudoline arrangements, for example from the simple-arrangement counts (A006248: 1,1,1,1,4,11,135 at n=8) extended to non-simple ones via oriented-matroid or chirotope enumeration with symmetry reduction, compared with 143 and 4890. n=9 needs a stretchability decision (the non-Pappus arrangement), so rely on the Handbook there.",
+  "est_cost_next_term": "Pulling terms from the literature takes no compute. Verifying n=7,8 by enumeration takes minutes to under 1 CPU-hour. n=10 is out of reach because of stretchability.",
+  "risks": "These terms come from the literature rather than new computation. a(9) depends on the Handbook separating stretchable from pseudoline arrangements (the pseudoline total is larger). Check that the Handbook table counts projective arrangements with the same isomorphism notion as this entry."
+ },
+ {
+  "id": "A354495",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=9 (6105814; Shamsgovara, RAMiCS 2023 catalogue of all quantales of order <=9). No n=10 enumeration found.",
+  "approach": "For each of the 1078 lattices on 10 elements (A006966), search with constraint propagation or SAT for associative, join-preserving multiplications with a two-sided unit, distributing over joins (so the multiplication is fixed by its values on join-irreducibles). Remove isomorphs under lattice automorphisms.",
+  "second_method": "A second solver (Mace4 or a SAT/CP model) on a sample of lattices, plus reproducing n<=9.",
+  "est_cost_next_term": "a(10) is likely about 1.2e8 or more objects. Probably well over 4 CPU-hours; the expert work took heavy compute up to n=9.",
+  "risks": "Large output count, and expert enumeration reached only n=9. Writing a fast solver is a big engineering job."
+ },
+ {
+  "id": "A357294",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "n=9 (496241; Shamsgovara 2022/2023). No n=10 value found.",
+  "approach": "Integral quantales: the top element is the unit and x*y <= x meet y. This is the most restricted of the three quantale families. For each of the 1078 lattices on 10 elements, generate the lattices first (canonical augmentation or a known list). Then backtrack over x*y for join-irreducible x and y, using monotonicity, the bound x*y <= x meet y, associativity, and extension by joins. Count orbits under lattice automorphisms (Burnside or canonical form). Expect a(10) of about 6-8M, extrapolating the growth ratio of about 13.",
+  "second_method": "Reproduce a(1..9). Encode the same problem as a SAT/#SAT or Mace4 model for a subset of lattices, and compare totals for each lattice. Also cross-check the subfamily counts: commutative and idempotent integral quantales on chains have known formulas.",
+  "est_cost_next_term": "a(10): perhaps 1-10 CPU-hours depending on pruning. Uncertain.",
+  "risks": "Pruning quality matters most. The authors may have computed n=10 without publishing. Lattice generation must also be correct (validate against A006966)."
+ },
+ {
+  "id": "A357295",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=9 (620659554; Shamsgovara).",
+  "approach": "Same lattice-by-lattice constraint search as for the other quantale families, with the condition T*T = T.",
+  "second_method": "Independent SAT model on sampled lattices, plus reproducing n<=9.",
+  "est_cost_next_term": "a(10) is likely about 2e10 objects. Even counting without listing is far beyond 4 CPU-hours unless an orbit-counting method can avoid explicit generation.",
+  "risks": "Explosive growth. Infeasible with a modest budget."
+ },
+ {
+  "id": "A001691",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "n=13 (from the GAP TomLib table of marks for S13, Silver 2013). A071605 = 2*a(n) is also through n=13. No later values found.",
+  "approach": "Do not build the table of marks for S14. Instead write 2a(n) = P_{>=An} - P^{even}_{>=An}. P_{>=An} counts pairs generating a group containing A_n; it equals the transitive pairs t_n (from the exponential-formula recursion n!^2 = sum binom(n-1,k-1) t_k ((n-k)!)^2) minus pairs generating a transitive group that does not contain A_n. The even-even counts come from the same recursion weighted by sign, since sign is multiplicative over orbits. For n=14, the transitive groups not containing A14 are the imprimitive ones (inside S2 wr S7 or S7 wr S2) and the primitive PSL(2,13) and PGL(2,13). Use GAP TransitiveGroups(14,*) (63 groups) with Hall's Eulerian function phi_2(G) times the normalizer index, or count imprimitive transitive pairs by M\u00f6bius inversion over block systems.",
+  "second_method": "Check the formula against the known a(10..13), for which TomLib gives exact values. As an independent check, use an orbit-counting method over class representatives x: count y with <x,y> intransitive combinatorially, and imprimitive or primitive-proper with GAP. Also a Monte Carlo sanity check against the predicted probability (about 1 - 1/n - 1/n^2 ...).",
+  "est_cost_next_term": "a(14): minutes to a few CPU-hours once correct, but phi_2 for large imprimitive groups like S7 wr S2 (order about 5e7) may be expensive in GAP. Mostly a matter of developer effort.",
+  "risks": "High implementation complexity and easy to get inclusion-exclusion over multiple block systems wrong. GAP is not installed locally. Researchers in probabilistic group theory may have computed these values already."
+ },
+ {
+  "id": "A007282",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=16 (31267852668, Godfrey 2002). Hampton (arXiv 1704.07775) counts a different quantity: unfolded shapes or sign sequences.",
+  "approach": "Needs Kosters' (1999) combinatorial model of hexaflexagons from straight strips, as labelled triangulations or folding patterns up to symmetry. Then an enumeration (DFS or transfer matrix) with Burnside. The terms grow about 8x per step, so a(17) is about 2.5e11 and needs a counting method rather than listing.",
+  "second_method": "Reproduce a(1..16) using two different models (Kosters' theory vs. direct simulation of strip folding) for small n.",
+  "est_cost_next_term": "Unknown until the model is clear. Probably feasible if a polynomial DP exists, otherwise infeasible.",
+  "risks": "The exact model is not documented in the entry and the Kosters paper is hard to get. High risk of misreading the definition."
+ },
+ {
+  "id": "A365709",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=9 (52). The literature (Arkus-Manoharan-Brenner, Hoy-O'Hern, Holmes-Cerfon 2016) has n=10..14 data files, but counts for n>=10 depend on how singular and hypostatic rigid clusters are treated (reported n=10 values differ, about 259-263).",
+  "approach": "Recomputing needs geometric enumeration of contact graphs, numerical solving with certified rigidity tests including higher-order rigidity, and handling of singular clusters. Holmes-Cerfon's method took substantial compute and expertise. A cheaper option is extending from the literature by counting her published coordinate files (UBC page), but the definition may not match.",
+  "second_method": "Compare Holmes-Cerfon's data with Arkus/Hoy enumerations for n=10. Certify rigidity with exact algebraic checks.",
+  "est_cost_next_term": "Not feasible from scratch in 4 CPU-hours with confidence. Literature lookup is cheap but ambiguous.",
+  "risks": "Definitional ambiguity about rigidity, and certifying it numerically is hard."
+ },
+ {
+  "id": "A120488",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "n=8 (3155 perfect 1-factorizations of K16, Wanless 2019, heavy expert computation).",
+  "approach": "a(9) = perfect 1-factorizations of K18. Exhaustive search is far beyond reach. K16 already took large-scale computation.",
+  "second_method": "Not applicable.",
+  "est_cost_next_term": "Far beyond 4 CPU-hours (likely CPU-years or more).",
+  "risks": "Famous hard problem, recently extended by experts."
+ },
+ {
+  "id": "A007197",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(15) (data 1..15). No b-file and no %E extensions. Finch's comment defines it exactly as the hard-square density series rho(z)=z d/dz log kappa(z), with alternating signs.",
+  "approach": "Compute the low-density hard-square series kappa(z) (nearest-neighbour exclusion on Z^2) to order ~25-30, then a(n)=(-1)^(n+1)*n*[z^n] log kappa. Use Enting's finite-lattice method, or a cylinder transfer matrix with series arithmetic truncated in z (width L gives correct terms to order ~L-1; L~25 has Lucas-number state counts ~1e5 before reflection/translation reduction). Chan's CTMRG paper (arXiv:1107.1677) says Baxter-Enting-Tsang already extracted 'a very large number of terms', so the coefficients may be in the literature and only need transforming. Check: the first 15 terms must reproduce. Quick hand check: r=-rho(-z)=z+5z^2+31z^3+... gives r/(1+r)=z+4z^2+22z^3, which matches the counts of directed site animals on bcc. So the identification is consistent.",
+  "second_method": "Independent route through Dhar's correspondence. Enumerate directed bcc site animals A(z) (4 forward neighbours (+-1,+-1,+1)) with a separate counter, e.g. a transfer matrix in heap form or the published directed-animal series, then get rho as r=A/(1-A). Also cross-check against the published Baxter-Enting-Tsang / Chan kappa series.",
+  "est_cost_next_term": "Seconds to minutes for 5-15 new terms with a finite-lattice or cylinder transfer matrix. Effectively zero if the published series can be used.",
+  "risks": "The name 'animals' is loose; the precise definition is the rho series in the comment, so it must reproduce all 15 known terms. The alternating-sign convention also has to be confirmed. The published series may already contain these terms, which lowers novelty, though they would still be new to OEIS."
+ },
+ {
+  "id": "A005160",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16) (data n=1..16). Robbins' formulas for quarter-turn-symmetric ASMs are proven: even order by Kuperberg (2002), odd order by Razumov-Stroganov (2005). a(4k+2)=0.",
+  "approach": "Compute a(17), a(18)=0, a(19), a(20), ... from the proven product formulas (A_QT(4n)=A_HT(2n)*A(n)^2 and the odd-order analogues) with exact integers. The data are just these formulas, so many terms are trivial to get.",
+  "second_method": "Direct exhaustive count: backtrack over a fundamental quarter of the matrix, enforcing quarter-turn invariance and the ASM alternation constraints. Or use a transfer matrix over column partial-sum states that glues the four rotated blocks. a(17), a(19) are probably ~1e8-1e9, and a(20) needs DP. Brute force can also check the formula against the known terms 1..16.",
+  "est_cost_next_term": "Formula: under 1 s. Direct backtracking or DP check for n=17..20: minutes to about 1 h.",
+  "risks": "Odd-order indexing is subtle: which formula applies to 4n+1 versus 4n-1 must be matched to the known terms. The keyword 'more' looks stale, since the terms follow from a theorem. Low risk."
+ },
+ {
+  "id": "A005158",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(12) (data n=1..12). Hasler's recurrence comes from Robbins' conjectures. Even-order HTASMs were proven by Kuperberg and odd-order ones by Razumov-Stroganov (2005/06).",
+  "approach": "Generate a(13), a(14), ... from the (now proven) Robbins/Hasler formula, then confirm independently with a transfer-matrix count. For n=2m, DP over the top m rows with column partial-sum states in {0,1}^n (each ASM row is a 0/1 transition between consecutive states), counting final states c with c_j + c_{n+1-j} = 1. Odd n needs a middle-row/middle-cell treatment. 2^n states make n up to ~22 easy.",
+  "second_method": "Formula versus the half-matrix DP. Optionally add a third check by brute-force enumeration for n<=10.",
+  "est_cost_next_term": "Formula: instant. DP for n=13..16: seconds to minutes. n~20: under 1 h.",
+  "risks": "The odd-n middle-row condition in the DP needs care. Otherwise low risk; mostly a matter of citing that the formula is proven."
+ },
+ {
+  "id": "A036403",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(12) (36-gon), computed by Schoenfield in 2008 with presumably floating-point methods. No b-file.",
+  "approach": "For the 3n-gon, intersect all C(3n,2) extended lines (parallel pairs give no point) and deduplicate the points (~2.7e5 for n=13 and ~3.6e5 for n=14). Use long double or __float128 with snapping and a hash table. For each ordered pair (p,q), with p restricted to a fundamental domain of the dihedral D_{3n} symmetry, look up r = p + (q-p)e^{i pi/3}. Then count = (hits weighted by orbit size)/3. That is about 1-4e9 hash lookups per term.",
+  "second_method": "Exact arithmetic in the cyclotomic field Q(zeta_{6n}) (e.g. PARI/GP or FLINT nf elements). Use it to (1) certify point deduplication by exact equality of intersection coordinates and (2) recheck each candidate triangle exactly, or recount with a different scheme (enumerate side vectors from one vertex class without symmetry reduction). Also reproduce a(1)..a(12).",
+  "est_cost_next_term": "~10-60 CPU-min per term in C for n=13,14. n=15,16 are possibly within 4 h.",
+  "risks": "Floating-point coincidence errors: distinct intersection points that are extremely close, and far-out intersections of nearly parallel lines with large coordinates. Exact certification is needed. The definition counts every intersection point, including those outside the polygon, so this must be checked against the a(2)=126 / 37-point example."
+ },
+ {
+  "id": "A006545",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(8) (data n=3..8; 1974 McAvaney). No extensions.",
+  "approach": "Generate all unlabeled connected unicyclic graphs on n vertices (A001429: ~1e5-1e7 for n<=17, via geng -c n n:n or a custom cycle-plus-rooted-trees generator). Test Holton stability directly. G is semistable at v if the v-stabilizer of Aut(G) equals Aut(G-v) acting on the remaining vertices (equivalently, Aut(G-v) fixes N(v) setwise). G is stable if there is a sequence of such deletions covering all vertices. Check this with a memoized search over deletion subsets, using nauty for automorphism groups. Calibrate on the known terms 1,2,3,8,22,62.",
+  "second_method": "Use the structural characterization of stable unicyclic graphs from McAvaney-Grant-Holton (the analogue of Holton's 'tree is stable iff Aut contains a transposition'), implemented as a separate classifier. Alternatively a counting formula via Polya-type enumeration of the non-stable ones. Compare counts for all n.",
+  "est_cost_next_term": "Minutes for n=9..14. n up to ~16-18 within 1-4 h, depending on how expensive the stability search is.",
+  "risks": "The exact definition of 'stable' (Holton's sequential semistability versus a variant) must match the 1974 values; the McAvaney letter is only on oeis.org, which is off-limits. The deletion-sequence search could blow up without a greedy lemma, which needs to be found in the literature."
+ },
+ {
+  "id": "A006379",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(21) (data n=1..21; Landauer 1973). An %E note says later terms were apparently computed by Poland and Komissarchik, but they were never added.",
+  "approach": "Rely on CFSG. For each k up to ~30-40, list the noncyclic simple groups with exactly k classes. Sources: sporadic class numbers (M11 10, M22 12, M12/J1 15, M23 17, J2/J3 21, Tits 22, HS/McL 24, ...); alternating groups (partitions with the A_n splitting rule); and Lie-type families via class-number formulas in q (PSL2: (q+5)/2 for odd q, q+1 for even q; PSL3, PSU3, Sz, PSp4, G2, 3D4, ...). Lubeck's class-number data, adjusted for the centre/diagonal quotient, cover these. A lower bound k(G) >= ~q^rank/|Z| leaves finitely many candidates. Verify each candidate in GAP (CTblLib / ConjugacyClasses). GAP is not installed yet (install it via pacman or a container).",
+  "second_method": "Query GAP CTblLib: AllCharacterTableNames(IsSimple,true, NrConjugacyClasses,k), cross-checked against the hand or formula enumeration of the Lie-type families. Literature lists of simple groups with few classes (e.g. Vera-Lopez et al.) can also serve as a check.",
+  "est_cost_next_term": "CPU time is negligible (minutes). The work is mostly careful reasoning about the families and a completeness bound.",
+  "risks": "Correctness depends on a rigorous completeness argument for each k across all Lie families and twisted types; an omission is easy to make. Results may already exist in the literature, which reduces novelty."
+ },
+ {
+  "id": "A034889",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(15) (Jooyandeh 2013, plantri-based). The entry was edited Oct 2026, possibly by Howroyd, which suggests active expert attention.",
+  "approach": "Plantri enumeration of 2-connected planar embeddings for n=16 means ~2e14 objects, which is infeasible. A generating-function route needs unrooted counting of simple nonseparable maps by vertices, via Liskovets-style quotient-map counting of rooted simple 2-connected maps with symmetry classes. Simple quotients are not simple, so this is research-level work.",
+  "second_method": "Validate the GF method on the known terms 3..15, and cross-check with plantri -p -c2 -m2 style counts for n<=11.",
+  "est_cost_next_term": "Enumeration: ~1e5+ CPU-hours. GF route: unknown, with substantial development effort.",
+  "risks": "The embedding equivalence (with or without mirror images) is ambiguous. Experts are active on the entry, and the method is not readily available."
+ },
+ {
+  "id": "A007021",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(27) (data n=3..27; Firsching 2015 with plantri). Edited May 2026.",
+  "approach": "plantri -c4 for n=28 would generate ~2.8e13 triangulations. At ~1e7-1e8 per second that is ~100-800 CPU-hours, well over the budget. No unrooted counting formula is known that would avoid enumeration.",
+  "second_method": "plantri -pc4 versus an independent generator (e.g. CaGe/surftri), or rooted counts from Tutte's formula combined with symmetry-class counts.",
+  "est_cost_next_term": "~100-1000 CPU-hours.",
+  "risks": "Heavy compute. The last terms came from expert plantri runs."
+ },
+ {
+  "id": "A039931",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(23)... the data list 23 terms (n=1..23), yet the comment says a(36) is the first unknown term. So terms 24..35 are presumably known from Rains-Sloane-Stufken and Schoen-Eendebak-Nguyen, and the entry 'needs to be updated'.",
+  "approach": "Filling a(24)..a(35) from the Schoen et al. 2010 / Rains-Sloane-Stufken tables is a literature transcription, not computation, and needs care with their parameter-lattice definitions. New terms at n=36 require settling existence or nonexistence of strength-2 mixed OAs with 36 runs (e.g. maximal 2^a 3^b 6^c ... arrays), which includes open existence problems.",
+  "second_method": "Transcribe from both papers independently, and check with Eendebak's OApackage enumeration up to 35 runs.",
+  "est_cost_next_term": "Not computable within budget for n=36 (open existence questions). Transcribing 24..35 takes hours of reading, not CPU.",
+  "risks": "Existence problems for 36-run OAs are open. Transcribed terms are not 'beyond known'."
+ },
+ {
+  "id": "A039927",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "Same as A039931: the data reach n=23, the comment says a(36) is the first unknown, and terms 24..35 are in the Rains-Sloane-Stufken / Schoen et al. tables.",
+  "approach": "Counting dual atoms (maximal parameter sets) at 36 runs needs a complete existence classification of 36-run mixed OAs, which is open in general. The only realistic action is transcribing n=24..35 from the literature.",
+  "second_method": "Two independent transcriptions, plus an OApackage check of maximality for small cases.",
+  "est_cost_next_term": "Infeasible for n=36.",
+  "risks": "Same as A039931."
+ },
+ {
+  "id": "A002844",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=2164491 (offset 1, n = leaves). a(11)-a(14) are from Zeilberger (2017), a(15)-a(16) from Irvine (2023). The entry has no b-file, and a web search found no later terms.",
+  "approach": "Count congruence classes of binary trees under the medial law (AB)(CD) ~ (AC)(BD), level by level. The equivalence is a congruence, and every derivation step either works inside a subtree or at the root. So the classes with n leaves are exactly the pairs (cx, cy), with cx a class of i leaves and cy a class of n-i leaves, taken modulo the root medial move. For each n: list all pairs (about sum a(i)a(n-i), only a few times a(n)). For each pair, take every decomposition cx = class(A\u00b7B) and cy = class(C\u00b7D) and union (cx,cy) with (class(A\u00b7C), class(B\u00b7D)). Union-find gives the class count, and a decomposition table is stored for the next level. I checked a(5)=13 by hand: one merge among the 14 trees. a(17) is about 6.7e6 and a(18) about 2e7. Both should take minutes to an hour in C, and memory scales with a(n), so a(19)-a(20) may also be reachable.",
+  "second_method": "Brute force on explicit trees. Enumerate all Catalan trees with n leaves (C16 = 35M for n=17). Apply the medial rewrite at every internal node and run union-find over tree indices (or a BFS over orbits). This is fully independent of the class-pair recursion. Check against a(1..16) first, then confirm a(17), and a(18) if memory allows (C17 = 129M).",
+  "est_cost_next_term": "Under 1 CPU-hour for a(17)-a(18) with the class-pair method. The brute-force check costs a few CPU-hours for n=17.",
+  "risks": "The decomposition table must list every product representation of each class; missing some would undercount the merges. Memory for the decomposition lists at n of 19 or more. I assume the 'n nodes' index means leaves; this matches Catalan minus merges (1,1,2,5,13)."
+ },
+ {
+  "id": "A002935",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "Offset 3, data through a(18)=9341736. a(13)-a(17) are from Irvine (2020) and a(18) from Howroyd (2023). Howroyd adding only one term suggests the method used is expensive.",
+  "approach": "Heap's 'star graph' is the old Riordan/Ford-Uhlenbeck term for a nonseparable graph. I checked by hand that the data matches unlabeled 2-connected loopless multigraphs with minimum degree at least 3 and n edges: a(3)=1, a(4)=1, a(5)=2, a(6)=5 (theta6, triangles (3,2,1) and (2,2,2), K4, C4 with multiplicities (2,1,2,1)). For n=19 there are at most 12 vertices. Generate the biconnected simple underlying graphs with nauty (geng -C, v<=12, e<=19), then expand each with multig to multigraphs with exactly 19 edges, keeping those with every degree at least 3 and counting isomorphism classes. Run each vertex count separately, which shards naturally on GitHub Actions. a(19) is expected near 4e7.",
+  "second_method": "A custom orderly generator, or canonical augmentation, that adds edges and multiplicities directly to multigraphs (with nauty canonical labeling of the subdivided graph), checking min degree and 2-connectivity. A partial cross-check: count by number of vertices, where the cubic-type cases (v = 2n/3) can be checked against known counts of 2-connected cubic multigraphs. A cycle-index (Robinson/Walsh style) count of 2-connected multigraphs restricted by degree would be fully independent but is harder.",
+  "est_cost_next_term": "a(19): about 1-3 CPU-hours with geng+multig (most of it at v=10-12). a(20) is probably 5-15 CPU-hours, which can be sharded.",
+  "risks": "nauty is not installed locally and must be built. The multigraph expansion could be slow for the many sparse underlying graphs with degree-2 vertices. The interpretation should be confirmed by reproducing all of a(3..18) before trusting a(19)."
+ },
+ {
+  "id": "A002631",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(6)=435 (Foster 1932). Beregovsky added comments in Feb 2026, so someone is actively working on this sequence and there is a chance of duplicated effort.",
+  "approach": "Foster's equivalences (separation, series interchange, subdivision) are Whitney 2-isomorphism plus series reduction. My reading: circuits of nullity n are cycle matroids with no coloops and no series pairs (cosimple graphic matroids) of corank n. That equals the Euler transform (multiset construction) of c(k), the number of 2-isomorphism classes of 2-connected, 3-edge-connected loopless multigraphs of nullity k, with c(1)=1 for the loop. Hand check: c(1)=1, c(2)=1, c(3)=3 give a(2)=2 and a(3)=5, and a(4)=16 requires c(4)=10, which looks plausible. To compute c(7) and c(8): enumerate multigraphs with nullity k, at most 2k-2 vertices and at most 3k-3 edges, 2-connected and 3-edge-connected (geng+multig, or by contracting edges of 3-connected cubic graphs as in Beregovsky's comment). Reduce to matroid isomorphism classes with a canonical form, e.g. nauty on the element/circuit incidence structure, or an SPQR-tree canonical form.",
+  "second_method": "Enumerate simple cographic matroids of rank n directly as duals: take canonical forms of the bond matroids (cocircuit hypergraphs), or use a matroid database or SageMath matroid isomorphism on the same graph list. Alternatively, generate from the 3-connected cubic 'basic circuits' (A059687) by contracting edge subsets, which is the comment's construction. Both must reproduce 1,2,5,16,67,435.",
+  "est_cost_next_term": "a(7) is probably minutes to under an hour; a(8) a few CPU-hours (multigraphs up to 14 vertices and 21 edges, plus circuit-hypergraph canonical labeling).",
+  "risks": "The matroid interpretation of Foster's equivalence is my own inference and must be confirmed by reproducing all 6 known terms. Foster may have used conventions (for example on separate parts) that differ. Beregovsky may publish first. Cycle counts grow, though they stay modest for about 20 edges."
+ },
+ {
+  "id": "A003018",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(23)=165586565, from Jon E. Schoenfield (2008). A web search found nothing beyond n=23, and the entry has no b-file.",
+  "approach": "Every value is 3^E, and (3^a)^B = 3^(a\u00b7B), so all exponents are powers of 3. Represent each value canonically as a nested exponent tower. Build the sets V(n) by DP over splits of the top-level (leftmost) base, where the exponent is a product of right parts, i.e. a sum of exponents. Equality needs a canonical normal form for sums of powers of 3 with carries (3\u00b73^x = 3^(x+1)); that can be done with symbolic towers and a comparison or normalization routine, as in Guy-Selfridge / Goebel-Nederpelt. a(24) is about 4.4e8 distinct values, so a hash set of canonical forms needs tens of GB unless compressed or partitioned by the outermost exponent class.",
+  "second_method": "Run a separate implementation with a different canonical form, e.g. comparing values via iterated logarithms (logs base 3, applied repeatedly) with exact symbolic tie-breaking, and check that it reproduces a(1..23). The DP can also be sharded by top-level split type and the disjoint parts summed.",
+  "est_cost_next_term": "a(24): several CPU-hours and likely more than 32 GB RAM unless partitioned; a(25) is likely out of reach.",
+  "risks": "Memory, and the subtle carry normalization of exponent sums. The values grow about 2.7x per term, so even one term is borderline within 4 CPU-hours. Schoenfield's exact method is unknown."
+ },
+ {
+  "id": "A002823",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "Offset 3, data through a(15)=1085 (from Metropolis-Stein-Stein, 1973). No extensions are recorded.",
+  "approach": "Enumerate the MSS admissible U-sequences of period n, counted by A000048(n), via the standard shift-maximality admissibility test. Then exclude the 'harmonic' sequences that 'disappear' according to the paper's rule. The differences A000048(n) - a(n) are 1,1,2,1,3,7,0,9,6 for n = 4,6,8,9,10,12,13,14,15, consistent with removing some of the *-composite (Derrida-Gervois-Pomeau) sequences. The exact rule must be pinned down from the 1973 paper so that all 13 known terms are reproduced; after that, n up to about 30 is trivial to compute.",
+  "second_method": "Numerically find superstable periodic orbits of a concrete unimodal family (for example logistic or sine maps) using kneading-sequence root counting, and classify the composites directly. Or check A000048(n) - a(n) against a closed formula over divisors once the rule is known.",
+  "est_cost_next_term": "Seconds once the definition is established.",
+  "risks": "The main risk is the definition: 'solutions that disappear' is not specified in the entry, and my naive guess of composite counts did not fit n=12 (7 vs 8). The paper (JCTA 1973) has to be read, otherwise the new terms are unverifiable guesses."
+ },
+ {
+  "id": "A005031",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(6)=1540944 (Souvignier 2003, added 2007).",
+  "approach": "Would need every arithmetic class in the largest 7-dimensional crystal class, then normalizer orbits on H^1(G, R^7/Z^7) (Zassenhaus algorithm via CARAT or GAP, Burnside counting over the normalizer). Even the meaning of 'largest crystal class' (by group order or by number of space groups) is unclear: the small terms 1,3,16 do not match obvious 2D/3D counts.",
+  "second_method": "An independent CARAT run against a GAP Cohomolo/Burnside computation.",
+  "est_cost_next_term": "Unknown and probably far beyond 4 CPU-hours (expert software, huge counts in dimension 7).",
+  "risks": "The definition is ambiguous, CARAT/GAP are not installed, and this is expert-level crystallographic computation."
+ },
+ {
+  "id": "A005135",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(25)=23. The entry says a(26) probably exceeds 75000.",
+  "approach": "Would require classifying all laminated lattices in dimension 26 (deep holes of all 25-dimensional laminated lattices, isometry testing). There is no known feasible method, and the next term is enormous.",
+  "second_method": "None practical.",
+  "est_cost_next_term": "Far beyond the budget.",
+  "risks": "A famous hard lattice classification problem."
+ },
+ {
+  "id": "A005141",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "n=11 (data 2,2,4,9,4,4,4,10,8,4,4), a 1973 handbook-era entry with no source reference listed.",
+  "approach": "If the intended dimension and signature conventions could be identified (binary? ternary? all signatures, both parities?), genus symbols for |det| = n could be enumerated cheaply (e.g. Sage's genera(signature, det)). The term a(4)=9 does not fit an obvious binary interpretation, and no source is cited.",
+  "second_method": "Hand computation of Conway-Sloane 2-adic and p-adic genus symbols, compared with the Sage enumeration.",
+  "est_cost_next_term": "Seconds once the definition is known.",
+  "risks": "The definition is ambiguous and the source unknown, so new terms cannot be reliably verified. Sage is not installed."
+ },
+ {
+  "id": "A002560",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "n=30 (offset 4, 27 terms from Sainte-Lagu\u00eb 1923, p. 41).",
+  "approach": "The definition of 'r\u00e9seaux polygonaux' in Sainte-Lagu\u00eb (Ann. Fac. Sci. Toulouse 1923, on Numdam) would need to be recovered. The values vary erratically with arithmetic properties of n, which suggests a geometric or number-theoretic count. Until the definition is recovered, the known terms cannot be reproduced.",
+  "second_method": "None until the definition is known.",
+  "est_cost_next_term": "Unknown.",
+  "risks": "Definition unknown, and the 1923 hand counts may contain errors."
+ },
+ {
+  "id": "A002369",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=9 (Devisme 1937). The comments note the author warned that errors are likely and disagree on the relation to A056780.",
+  "approach": "In principle, enumerate planar foldings of a strip of n stamps (self-avoiding cell paths, i.e. snake-like polyominoes, possibly with layering) up to symmetry by backtracking. But the exact equivalence and folding model is unclear (a(2)=2, rectangular stamps), and Devisme's own numbers may be wrong, so new terms would not be verifiable against the known ones.",
+  "second_method": "An independent transfer-matrix or SAW-enumeration count under the same rules.",
+  "est_cost_next_term": "Seconds to minutes once the model is fixed.",
+  "risks": "The model is unclear and the source is unreliable; new terms would probably end up as a new sequence rather than an extension."
+ },
+ {
+  "id": "A232664",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(15) (data has 15 terms, offset 1; no b-file or extensions; Alekseyev 2013). Companion A232663 is also stuck at 15 terms and marked 'more'.",
+  "approach": "Subset DP. The partial sum mod n depends only on the set of elements used so far. Set dp[S] = number of orderings of S whose prefixes all have nonzero sum mod n, and zero dp[S] when S is proper and sum(S) = 0 mod n. That is 2^(n-1)*(n-1) operations. I checked a Python version and it reproduces all 15 known terms in seconds. A C version with 128-bit counters (or several 64-bit moduli plus CRT) reaches n = 27..29 within memory (2^28 states x 16 B = 4 GB), so more than 10 new terms. Applying the unit-multiplication symmetry mod n can cut the work further.",
+  "second_method": "Run the same DP for A232663 (permutations of [n]) and check the stated identity a(n) = A232663(n)/(n-1-(n mod 2)). Also run the DP independently modulo several large primes and compare with the exact 128-bit result. For n=16..17, run a meet-in-the-middle count (split each permutation into first half and second half) as a different algorithm.",
+  "est_cost_next_term": "Seconds for n=16..22; minutes for n=25; about 1 CPU-hour and 4-8 GB RAM for n=28-29.",
+  "risks": "Almost none algorithmically. Memory limits the top n. Counts above 2^64 need 128-bit or CRT arithmetic."
+ },
+ {
+  "id": "A236429",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(25) (25 terms, no b-file or extensions).",
+  "approach": "Enumerate the partitions of 2n (p(100) ~ 1.9e8) and test each one. Important finding: the stored data does NOT match the name or comment from a(6) on. I verified that partitions of 2n with a sub-multiset summing to n give 1,3,6,14,25,53,89,167,... while the data's 52,86,160,... is what you get when the partition of n must appear as a CONTIGUOUS run of the sorted partition. That is an artifact of the Mathematica pattern Flatten[{___,#,___}]. The contiguous semantics reproduce all checked terms. Either semantics is easy to extend to n ~ 50+ with a bitset subset-sum test, or a sliding window for contiguous runs. The subset-sum version is likely already A002219 (partitions of 2n that are a union of two partitions of n).",
+  "second_method": "Use an independent DP over parts that tracks the reachable subset-sum bitmask (generating-function style, no explicit enumeration). Compare with brute enumeration for n <= 40. For the contiguous version, cross-check against the original Mathematica code on small n.",
+  "est_cost_next_term": "Seconds for n=26..40; minutes for n ~ 50-55.",
+  "risks": "The definition conflicts with the data. The right action is probably a correction, either renaming to the contiguous semantics or replacing the data and marking it a duplicate of A002219, rather than simply appending terms. Editors must decide which, so the submission needs care."
+ },
+ {
+  "id": "A236430",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(25) (25 terms, no b-file).",
+  "approach": "Same as A236429 with partitions of 2n+1 and target n+1. I verified that the data equals the contiguous-run semantics: 2,5,11,22,42,76,134,... The sub-multiset semantics give 43,79,140,... from a(5) on. Enumerating partitions of 2n+1 with a bitset or window check reaches n ~ 50.",
+  "second_method": "A bitmask-state DP over parts, or a generating-function method, checked against direct enumeration.",
+  "est_cost_next_term": "Seconds to minutes.",
+  "risks": "The same name/data mismatch as A236429. A data or definition correction is needed, so editors may reject a plain extension."
+ },
+ {
+  "id": "A239774",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7) (Resta 2014); no b-file.",
+  "approach": "The condition f(f(g(x))) = f(f(f(x))) decouples per x. For fixed f, the number of valid g is prod_x #{y : f^2(y) = f^3(x)}. So a(n) = sum over f of that product. Sum over conjugacy-class representatives of functional digraphs (A001372: 951 for n=8, 2615 for n=9, 7318 for n=10, ...) weighted by n!/|Aut|, or simply brute-force all n^n f for n <= 10. This reaches n = 12-14.",
+  "second_method": "Brute-force all n^n functions f without symmetry (n <= 10) and compare with the class-weighted sum. Also confirm that both reproduce a(1..7).",
+  "est_cost_next_term": "Seconds for a(8)-a(9); minutes for a(10)-a(11).",
+  "risks": "Low. Orbit weights must be generated correctly (use canonical forms of functional graphs, or verify that orbit sizes sum to n^n)."
+ },
+ {
+  "id": "A239779",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7) (Resta 2014).",
+  "approach": "Set h = g^2. The condition f\u2218h = h\u2218f says f is in the centralizer of h in the full transformation monoid. So a(n) = sum over g of |C(g^2)|. Iterate over class representatives of g with orbit weights, compute h = g^2, and count commuting f by backtracking. Fixing f on one element of each h-component forces it on that whole component, so the backtracking is very fast. n = 8-10 is feasible.",
+  "second_method": "Plain backtracking over pairs (g, f), or brute force over all g in T_n without symmetry for n=8 (1.7e7 centralizer counts). Check against the known terms.",
+  "est_cost_next_term": "Minutes for a(8); under 1 CPU-hour for a(9).",
+  "risks": "Correct orbit weighting. Counts grow to ~1e11-1e13 (fits in 64-bit)."
+ },
+ {
+  "id": "A239770",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(7) (Resta 2014).",
+  "approach": "Fix f (class representatives with weights). The condition g(f(f x)) = f(g(f x)) only constrains g on Im(f): g(f y) = f(g y) for y in Im(f). Values of g outside Im(f) are free, giving a factor n^(n-|Im f|). Count the constrained g|Im(f) by backtracking along f-orbits.",
+  "second_method": "Brute force: for each f representative, enumerate all n^n g for n=8 (951 x 1.7e7 checks). Alternatively decompose by g instead of f.",
+  "est_cost_next_term": "Minutes for a(8); about 1 CPU-hour or a few shards for a(9).",
+  "risks": "The backtracking constraint graph needs care. Validate on n <= 7."
+ },
+ {
+  "id": "A239776",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(7) (Resta 2014).",
+  "approach": "For each f class representative (951 for n=8), count g with f^2\u2218g = g^2\u2218f by backtracking with constraint propagation. Assign g(x) and check f(f(g x)) = g(g(f x)) once the needed values are defined. Order the variables along f's structure. Brute force over g is 951 x 8^8 = 1.6e10 cheap checks for n=8; n=9 needs pruned backtracking (2615 x 3.9e8 if brute).",
+  "second_method": "Plain brute force over g for each f representative versus the pruned backtracker. Alternatively decompose over g classes instead of f classes.",
+  "est_cost_next_term": "Under 30 minutes for a(8); about 2-10 CPU-hours for a(9) with pruning (shardable over f representatives).",
+  "risks": "a(9) may exceed the budget if pruning is weak. a(8) is safe."
+ },
+ {
+  "id": "A239780",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(7) (Resta 2014).",
+  "approach": "For each f class representative, count g with f(f(g x)) = f(g(g x)) by backtracking or brute force over g. For n=8 that is 951 x 1.67e7 = 1.6e10 evaluations, a few minutes in C. For n=9, shard over representatives with pruned backtracking.",
+  "second_method": "Decompose by g classes instead (fix g, count f), which is an independent enumeration order. Cross-check a(1..7).",
+  "est_cost_next_term": "Minutes for a(8); a few CPU-hours for a(9).",
+  "risks": "This equation has no closed-form simplification, so a(9) depends on pruning. Low risk for a(8)."
+ },
+ {
+  "id": "A232167",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(10) (Resta 2014). OEIS A231569 lists the underlying numbers; check its b-file, which may already cover 10^11+.",
+  "approach": "Composite k with lambda(k) | 2k-2. The odd part of k is squarefree. If k is even, every odd prime p | k is 3 mod 4. Writing k = p*j, p prime, the condition forces j = 1 mod (p-1)/2 (up to the factor 2), so every prime factor p <= sqrt(2N). So either: (a) segmented sieve marking, for each prime p <= sqrt(2N), the positions satisfying the AP condition, then accept n whose good-prime product equals n; or (b) a Pinch-style DFS over prime sets with L = lcm(p-1) and k = 1 mod L/2. 10^11 and 10^12 are easy; 10^13 is feasible with shards.",
+  "second_method": "A brute segmented sieve that computes lambda(k) from full factorization for every k <= 10^11 (about 1000 s). Compare with the DFS/AP method and the known counts through 10^10.",
+  "est_cost_next_term": "Under 1 CPU-hour for 10^11; about 1-3 h for 10^12.",
+  "risks": "The A231569 b-file may already give these counts, which would make this a trivial derivation (still a valid extension). Even k needs careful handling."
+ },
+ {
+  "id": "A234958",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(12) (count up to 10^12, Resta list). A comment notes McNew's a(10), a(11) are smaller, so the values are disputed.",
+  "approach": "Composite n with rad(phi(n)) | n-1. Such n are squarefree, and the largest prime P satisfies rad(P-1) | n/P - 1. 10^13 needs either a segmented factorization sieve to 10^13 (about 10-15 CPU-hours, shardable) or a clever constructive search. Primes are not bounded by sqrt(N) as in A232167, so the constructive search is harder.",
+  "second_method": "A sieve with full factorization versus a constructive DFS over the largest prime factor.",
+  "est_cost_next_term": "About 10-20 CPU-hours for 10^13 with a straightforward sieve.",
+  "risks": "The existing data conflicts with the literature (McNew). The cost exceeds the budget unless split into many shards. Low value relative to effort."
+ },
+ {
+  "id": "A319906",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(19)=504209234, from the data (offset 1, 19 terms). No b-file. One risk: A331876 (count of k<=10^m with k^2+k+41 prime) may already list m=10. That would give a(20) almost directly, because f(k)<10^20 exactly when k<10^10 (only a boundary adjustment is needed). a(21) and later look unpublished.",
+  "approach": "Sieve the polynomial over k instead of testing values one at a time. For n=20, k<10^10, and the k range is a 1.25 GB bitmap. For every prime p up to 10^10 with (-163/p)=1 (plus p=41-type special cases), find the 2 roots of k^2+k+41 = 0 mod p (Tonelli-Shanks or Cipolla on 4^-1*(-163)), then strike k = r + jp. Do not strike k when f(k)=p itself. Get the primes from a segmented Eratosthenes sieve (or the primesieve library) and process them in batches. Total strikes are about 2e10*loglog, and the root work is about 4.5e8 modular square roots. For n=21, k<3.17e10 (a 4 GB bitmap, or segmented k with bucket sieving).",
+  "second_method": "Write a separate implementation: a segmented k-range sieve with per-segment bucket lists, or a different language/library such as a PARI/GP or FLINT-based root finder. First reproduce a(17)-a(19) and checkpoint counts at intermediate bounds. Spot-check random k-blocks with BPSW (PARI ispseudoprime) against the sieve output. Check the total against the Hardy-Littlewood prediction with C=3.3197732.",
+  "est_cost_next_term": "a(20): about 0.5-1 CPU-hour. a(21): about 2-4 CPU-hours (memory 4 GB, or segment it). Easy to shard by k range across GitHub Actions.",
+  "risks": "a(20) may effectively already be known through A331876(10), so check that before claiming it. Off-by-one at the 10^n boundary and the f(k)=p case. Memory for n=21. a(22) (k up to 1e11) is likely beyond budget."
+ },
+ {
+  "id": "A349739",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=461742985 (offset 0, 9 terms). Only a slow Mathematica program exists; no b-file. I confirmed a(0..5) by brute force (1,4,31,310,3925,58936).",
+  "approach": "a(n) = sum over partial permutations x of |centralizer of x|. Conjugation by S_n preserves commuting, so sum over conjugacy types of x (a cycle type lambda plus a chain/path type mu, |lambda|+|mu|=n): (class size) * (number of y commuting with one representative). Count those y by backtracking with constraint propagation from y x = x y. Better still, derive the closed product formula: the centralizer factors over blocks of equal-length cycles (wreath-like, sum_j C(m,j)^2 j! k^j as in the Mathematica m[k,list]) and over chains. A C/Python implementation should reach n=12-15 quickly.",
+  "second_method": "Brute force over all pairs for n<=6 (already matches through n=5). Independently, count homomorphisms N^2 -> I_n (pairs of commuting partial bijections) as labeled structures: compute the EGF of connected 'partial Z^2/N^2-actions' and exponentiate, then compare with the type-sum method.",
+  "est_cost_next_term": "Seconds to minutes for n=9..12.",
+  "risks": "Low. Partial-map composition semantics need care (domains must agree exactly). The name says 'ordered pairs', and brute force confirms that interpretation."
+ },
+ {
+  "id": "A001183",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(9)=51698 (offset 1, 9 terms, from Boyce 1967). Never extended. Companion sequence A001185 (also 'nontrivial Baxter permutations of length 2n-1', 0,1,1,7,21,112,...) is similarly short.",
+  "approach": "Once the definition is pinned down from Boyce's scanned 1967 report (hosted as a001181_1.pdf on OEIS; it needs to be fetched outside our rate limit), generate Baxter permutations exhaustively. Reduced Baxter permutations of length 10-12 number about 3e5-1e7, and full odd-length ones correspond bijectively. Then filter by the 'nontrivial' criterion. Generation by insertion or the Baxter generating tree is trivial in cost.",
+  "second_method": "Two generators: brute-force pattern check (avoid 2-41-3 and 3-14-2) on all permutations, and a generating-tree/recursive generator. Also reproduce all 9 known terms and the companion A001185.",
+  "est_cost_next_term": "Seconds once the definition is known.",
+  "risks": "The meaning of 'nontrivial' (Boyce) is unclear. I tested 'sum- and skew-indecomposable Baxter' and 'sum-indecomposable', and neither matches. Reading the source is required. Known terms may contain 1967 errors (the entry already links corrections)."
+ },
+ {
+  "id": "A000427",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "OEIS data ends at a(20) (Irvine 2010). However, Govindarajan (arXiv:1203.4419) gave the all-dimension F-matrix through n=25, which implies 7D values through n=25. A Nov 2026 arXiv paper (2611.34737, 'Recursive Word Conditioning for Higher-Dimensional Partitions') has ancillary tables p7_0_35.txt giving 7D partitions through n=35, computed in under 30 minutes. So the terms are already known elsewhere through n=35.",
+  "approach": "Cheapest: import a(21)-a(35) from the 2611.34737 ancillary file with attribution and verify them. For really new terms (n>=36), use that paper's recursive word-conditioning method, or the binomial-transform approach: p_d(n) = sum_k C(d,k) A(n,k), where A(n,k) counts partitions that are 'genuinely' k-dimensional, computed with a Bratley-McKay/Knuth-style generator.",
+  "second_method": "Independent check: generate the Atkin-Bratley-McKay-McDonald A-matrix rows via a Knuth-type enumeration of m-dimensional partitions for n up to about 22-24, and confirm the 7D values against the imported table. Also cross-check consistency of the 3D-6D tables with OEIS A000293/A000334/A000390/A000416.",
+  "est_cost_next_term": "Verifying n=21..24 by direct methods: about 1-4 CPU-hours. New n>=36: unknown, likely more than budget without their code.",
+  "risks": "Terms are already computed by others, so there is little novelty. Contribution is limited to verification or adding a cited extension. The arXiv paper is recent and unrefereed."
+ },
+ {
+  "id": "A001443",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(18)=59514095596 (group order 37), from Linja-aho and \u00d6sterg\u00e5rd 2009/2010 ('Classification of starters'). I found no later count for order 39 (Stinson et al. classified strong starters only up to equivalence for KTS(39); recent arXiv work constructs starters of order 3p but does not count them).",
+  "approach": "Exact-cover backtracking (dancing links or bitset DFS). Each difference 1..n must be used exactly once as a pair {x, x+d} or {x, x-d}, covering Z_39\\{0}, with all pair sums x+y distinct and nonzero (strong). Choose the most-constrained difference or element first, and use bitmasks for used elements and used sums. Symmetry: the unit group (phi(39)=24) acts on strong starters. Count orbit representatives with stabilizer correction (Burnside, or canonical-under-multipliers pruning) to cut work by about 24x. Shard by the choice made for the first difference or two.",
+  "second_method": "A second independent counter: a direct DFS without symmetry reduction on GitHub shards, or a SAT/#SAT model-counting cross-check on smaller orders. Reproduce all known terms through order 37 with both codes. Optionally check the number of inequivalent strong starters for order 39 against the Stinson et al. KTS(39) data.",
+  "est_cost_next_term": "a(19) is about 6e11 starters. With multiplier reduction, about 2.5e10 leaves. At an estimated 1e8-1e9 nodes/s-equivalent that is about 1-10 CPU-hours, shardable. a(20) (order 41, about 6e12) is about 10x more.",
+  "risks": "Raw search-tree size may exceed estimates (nodes per solution is unknown). The original computation probably took considerable CPU. Symmetry/Burnside bookkeeping errors are possible. Borderline for the 4-hour budget, though fine with shards."
+ },
+ {
+  "id": "A000644",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(15)=4923728056, by Bert Dobbelaere in Jan 2020 (a(11) by Irvine 2015; Torrance arXiv:1906.01541). No b-file.",
+  "approach": "Turn the loop definition (tangle tiles / quarter-turn walk, closed, non-overlapping, counted up to the 8 symmetries) into a transfer-matrix / Jensen-style polygon enumeration with an extra turn-at-every-step state. Count fixed (oriented) loops by perimeter 4n, then get classes up to rotation/reflection by Burnside, counting symmetric loops separately. Alternative: optimized DFS enumeration with symmetry breaking, sharded on GitHub Actions.",
+  "second_method": "Brute-force DFS of the loops (Dobbelaere-style) for n<=14 against the transfer-matrix output, plus an independent Burnside computation of symmetric loops. Reproduce a(1)-a(15).",
+  "est_cost_next_term": "Transfer matrix: likely under 1 CPU-hour for n=16-17 once written. Brute-force DFS for a(16) (about 3e11 oriented loops): about 1-3 CPU-days, too much without sharding.",
+  "risks": "The exact definition of 'overlap' (shared tile, vertex, or edge) must be fixed from Dobbelaere's illustration or Torrance's paper. Developing a correct transfer matrix with symmetry classes takes significant effort. The previous extender was a strong computational contributor."
+ },
+ {
+  "id": "A327448",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(46)=0 (offset 23). a(39)-a(46) by Bert Dobbelaere, May 2021. The next nonzero candidates are a(47) and a(48), estimated at about 1e11-1e12.",
+  "approach": "Count ordered pairs of disjoint subsets with sums T=S/3 (S = (47*48/2)^2, so T is about 424k). Use meet-in-the-middle: a DP table over (x,y) for small cubes 1..m, and enumeration of the 3^(47-m) assignments of large cubes, with pruning (remaining-sum bounds, x<=y symmetry, mod constraints). The DP table with x,y <= prefix sum is about 1e10 entries for m around 25, which is too much memory. A 2D DP over T^2/2, about 9e10 states, is also too large.",
+  "second_method": "Two different splits (different m), or a roots-of-unity/CRT approach (compute the coefficient mod several primes via evaluation in one variable), then combine.",
+  "est_cost_next_term": "Probably tens of CPU-hours plus large memory. Uncertain.",
+  "risks": "Memory blow-up. Dobbelaere has already pushed to the practical limit with good methods. A modest gain would need a new idea."
+ },
+ {
+  "id": "A001409",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(16) (32-step polygons), from Clisby-Liang-Slade 2007 Table A5. Later SAW enumerations target walks, not polygons, at heavy cost.",
+  "approach": "Two-step/lace-expansion method (Clisby-Liang-Slade) or length-doubling for 3D polygons. Extending to 34 steps needs a large-scale computation (the 2007 run already used substantial resources). There is no efficient transfer matrix in 3D.",
+  "second_method": "An independent polygon enumerator (pivot-free brute force with translation reduction) is infeasible at this size. Only consistency with known series analysis would be available.",
+  "est_cost_next_term": "Far beyond 4 CPU-hours (CPU-months or more).",
+  "risks": "A famous hard enumeration with heavy expert computation."
+ },
+ {
+  "id": "A361661",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(5)=592192 (offset 0). a(6)=4576128 is only heuristic (Best-Matschke, arXiv:2007.10535). Proving it is open-level work.",
+  "approach": "Rigorous a(6) needs solving S-unit / Mordell / Thue-Mahler equations for S = the first 6 primes (von K\u00e4nel-Matschke, Bennett-Gherga-Rechnitzer). That is research-level and computationally heavy.",
+  "second_method": "Cross-check against the Best-Matschke ec-data-S6 dataset and the Bennett-Gherga-Rechnitzer Thue-Mahler pipeline.",
+  "est_cost_next_term": "Far beyond budget (large cluster computations, and the result is still not provably complete).",
+  "risks": "Not feasible. Any value would be heuristic or depend on unproven completeness."
+ },
+ {
+  "id": "A368080",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(8)=418816 (offset 0, 9 terms). Larger S j-invariant counts come from Matschke's elliptic-curve tables. Some may be conditional or heuristic beyond 6 primes.",
+  "approach": "Would need the complete set of S-unit-derived j-invariants for the first 9 primes (Matschke's S-unit equation solver, elliptic-curve-tables repo). This is heavy, specialist computation.",
+  "second_method": "Compare with the Matschke elliptic-curve tables and an independent Sage EllipticCurves_with_good_reduction_outside_S run (infeasible at this size).",
+  "est_cost_next_term": "Far beyond budget.",
+  "risks": "Research-level. Completeness proofs depend on large S-unit computations. Not suitable."
+ },
+ {
+  "id": "A093368",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(19)=4599 (offset 3, 17 terms). No b-file, no extensions; the only source is an unpublished 2004 Hobill-MacDonald preprint.",
+  "approach": "I found a combinatorial model that matches all 17 known terms exactly (checked in a quick run, n=3..19). Take proper 3-colourings of the cycle C_n, i.e. cyclic words over {0,1,2} with no two adjacent letters equal; physically these are the Kasner epoch axis labels. Group them into necklaces under rotation. Keep the necklaces whose stabiliser under S3 (permuting the colours) is trivial, and count S3-orbits. Reversal is not part of the group, and non-primitive necklaces are kept. Fix w0=0, w1=1 to normalise; then a(n) = sum over the 2^(n-2)-ish normalised words with no sigma!=id such that sigma(w) is a rotation of w, of 1/(rotational period of w). The brute-force Python version reaches n=19 in under a minute. A C version with Gray-code enumeration reaches n of about 35-40 in minutes. A Burnside/Mobius closed form gives any n instantly.",
+  "second_method": "Closed form by Burnside and Mobius inversion over pairs (rotation k, sigma in S3). Count the proper colourings fixed by rotation-then-sigma with a transfer-matrix trace: tr(A^(gcd) * permutation matrix) on the 3x3 adjacency matrix of K3. Then Mobius-invert to remove the necklaces with a nontrivial colour stabiliser. Compare this with the direct enumeration for every n up to about 35.",
+  "est_cost_next_term": "Seconds for a(20)-a(30), even in Python with a smarter enumeration; the formula is instant.",
+  "risks": "The interpretation is inferred, though it matches 17/17 terms including the irregular a(10)=16 and a(12)=54, which need the non-primitive necklaces kept. The authors' preprint is unavailable, so the editors may want the model stated in a comment. This is low risk numerically. It also adds a formula and new terms."
+ },
+ {
+  "id": "A058642",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(11)=9 (offset 1, data a(1)..a(11)). Nothing since Tellegen 1940 / Sloane 2000.",
+  "approach": "Generate simple 2-connected graphs with minimum degree 3 and exactly n edges: nauty geng -C -d3 with an edge count, over v <= 2n/3 (needs a nauty install; it is not on this machine). Then reduce by series-equivalence, i.e. reordering the components of a series chain (the S-node cycles of the SPQR tree / the 2-separations). Compute canonical forms of the equivalence classes, either by an SPQR-tree canonical form with S-node children treated as multisets, or by BFS closure over all 2-separation series swaps, followed by nauty canonical labelling. First reproduce 1,0,1,3,5,9 for n=6..11, then extend to n=12..18.",
+  "second_method": "Independent generator: build the graphs from 3-connected cores (plantri/geng -C3 style) plus series/parallel compositions, and count the classes combinatorially through the SPQR decomposition. Alternatively, run brute-force closure under explicit swaps in a separate codebase (Python networkx vs C nauty).",
+  "est_cost_next_term": "Minutes for n=12-16 (the geng outputs are small: at most ~8-11 vertices).",
+  "risks": "Tellegen's notion of series-equivalence may not equal my reading (the exact swap rule, and whether flips also count). The match with the known terms n<=11 is the only check. Up to n=10 every graph is 3-connected, so the known data hardly tests the equivalence rule. Extend only if a(11)=9 is reproduced, and preferably also confirm the definition against Tellegen's paper."
+ },
+ {
+  "id": "A049021",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(8)=4866 (offset 1). These terms are disputed: Combes gives a(7)=685 and a(8)=5124, and Stesney gives 685 and 4899. MSL's algorithm is known to be non-exhaustive. A375129 is a related sequence (Bloch).",
+  "approach": "Exhaustive enumeration of rectangular dissections into n rectangles up to topological (segment-incidence) equivalence. This covers both generic and non-generic (cross-junction) rectangulations, reduced modulo the D4 symmetries of the outer rectangle. Grow the dissections by splitting (or 'rectangle insertion'), with a canonical form from the combinatorial structure: horizontal/vertical segment adjacency orders, or the dual planar map with its labelled adjacencies. Then use nauty or our own canonical encoding. Counts for n=9-11 are small (at most ~10^5-10^6 before symmetry).",
+  "second_method": "Count without symmetry reduction (labelled/oriented counts, cf. Baxter numbers for generic mosaic floorplans and the weak-rectangulation sequence A342141) and apply Burnside with fixed-point counts for each D4 element. Cross-check with a second generator built on twin binary trees or the permutation encodings of rectangulations.",
+  "est_cost_next_term": "Minutes, once the definition is settled.",
+  "risks": "The main risk is the definition: 'topologically distinct' (whether 4-way crosses are allowed, whether the outer-rectangle symmetry counts, and which equivalence on segments) is ambiguous. The existing terms a(7) and a(8) are probably wrong. A new term would need the sequence corrected first, which the editors may contest. First check which definition gives 1,1,2,7,23,116,685."
+ },
+ {
+  "id": "A052458",
+  "feasible": false,
+  "priority": 3,
+  "known_terms_through": "OEIS data ends at a(15)=69303997733. Walter Trump's multimagic-series page already lists a(16)=1683487116508 and a(17)=112205432382966 (Lee Morgenstern, Dec 2014). No trimagic counts above order 17 are known.",
+  "approach": "a(16) and a(17) can be added by citing Trump's page. Independent recomputation of a(16) would use Schlangen's split-sum method extended to three power sums: partition 1..256 into 3 blocks, tabulate the (count, s1, s2, s3) partial-sum multiplicities per block, then join with hashing. Use the complement symmetry x -> n^2+1-x to halve the work. Bimagic order 16 took 16 h in 2005. Trimagic a(16) is probably several CPU-hours to days with careful C and sharding. a(18) (genuinely new) is much harder.",
+  "second_method": "A different split (meet-in-the-middle on two halves with sorted-merge on (s1,s2,s3)), or a backtracking enumerator restricted to a subset of the residue classes, used for a partial cross-check. Also check that the totals match Trump's a(16)/a(17).",
+  "est_cost_next_term": "a(16) verification: ~5-50 CPU-hours (uncertain). New a(18): far beyond 4 CPU-hours.",
+  "risks": "No new term is feasible within budget. The cheap value is adding the a(16) and a(17) already published on trump.de/magic-squares/magic-series/multi.htm, ideally with independent verification. Memory for the partial-sum tables is large."
+ },
+ {
+  "id": "A058668",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(7)=28 (offset 1). Nothing since 2000.",
+  "approach": "In principle: take connected multigraphs with no degree-1 nodes and no cut vertices (geng/multig), quotient by series-equivalence, and generate through the comment's recipe: single edge plus A058642 graphs, closed under series and parallel edge substitutions, with canonical forms from SPQR trees.",
+  "second_method": "Two generators: the comment's constructive substitution recipe versus nauty multig plus a filter and equivalence closure.",
+  "est_cost_next_term": "Minutes, if the definition were understood.",
+  "risks": "I could not reproduce the small terms under a natural reading. 2-connected loopless multigraphs with 4 edges up to series-equivalence give 3, not a(4)=5, and the 5,6,13 jump is odd. The definition (two-terminal? loops? which equivalences?) is unclear without Tellegen 1940. There is a high chance of computing a different sequence."
+ },
+ {
+  "id": "A058918",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "Data a(1)..a(6)=35. The comments add even terms a(8)..a(20) and a(30) from Carlson 1970; a(7), a(9), ... are missing. Hunt (1955) reportedly gives 30 terms.",
+  "approach": "This is a lookup/derivation task, not a search. The even terms fit a(2k)=5(2^k-1), and the odd terms 1,7,19 fit 3*2^(k+1)-5. With the modified Bott-Duffin recursion from Guillemin p.410, element counts follow a simple recurrence, so a(7)=43, a(9)=91, ... could be derived if the recurrence for odd degree is confirmed from the source. Better: get Carlson's thesis (calhoun.nps.edu, open access) or Hunt's thesis and transcribe the table.",
+  "second_method": "Derive the recurrence from the published description of the synthesis procedure, and check it against all of Carlson's even values.",
+  "est_cost_next_term": "Negligible compute; the cost is reading the sources.",
+  "risks": "The counts depend on the exact procedure variant. A guessed closed form is not acceptable as data unless the recurrence is justified from the source."
+ },
+ {
+  "id": "A058917",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "Data a(1)..a(6)=17. The comments add even terms a(8)..a(20) and a(30) from Carlson; odd terms beyond 6 are missing.",
+  "approach": "Only by transcription from Hunt (1955) or Carlson (1970), or by reimplementing the 'half-n' Miyata synthesis procedure exactly. The values (25,35,44,52,62,74,86) are irregular, so there is no clean recurrence to extrapolate.",
+  "second_method": "Cross-check transcribed values between the Hunt and Carlson theses.",
+  "est_cost_next_term": "No compute; only access to the theses.",
+  "risks": "Not a computational target. The procedure details are ambiguous and the values are irregular."
+ },
+ {
+  "id": "A066951",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(10)=2008. Vaisse (2023), 'Matchstick graphs with up to 13 edges' (cited on Wikipedia), already has counts through 13 edges, so a(11)-a(13) exist elsewhere.",
+  "approach": "Enumerate the planar graphs with n edges (plantri/geng plus a planarity filter), then decide unit-distance non-crossing realizability for each. That needs real-algebraic certification (rigidity, flexibility, cylindrical algebraic decomposition or rigorous numerics) for thousands of graphs.",
+  "second_method": "Compare against Vaisse's catalogue; numerical realisation with interval-arithmetic certificates.",
+  "est_cost_next_term": "Realizability decisions are not routinely automatable; days of effort plus certification issues, even for a(11).",
+  "risks": "Realizability is existential-theory-of-the-reals hard, with many borderline flexible cases. The terms are already known up to 13 from Vaisse. The useful action would be citing Vaisse, which needs a careful reading of his data, not new computation."
+ },
+ {
+  "id": "A048872",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(9)=460779 (offset 3), from the Handbook of Discrete and Computational Geometry 2017, Table 5.6.1.",
+  "approach": "a(10) would require enumerating all non-isomorphic (including non-simple) arrangements of 10 pseudolines, i.e. hundreds of millions or more, and deciding stretchability for each. Stretchability is existential-theory-of-the-reals hard and needs heuristic realisers plus non-realizability proofs (final polynomials, biquadratic final polynomials).",
+  "second_method": "Independent pseudoline enumerators (e.g. Scheucher's signotope SAT encoding) plus realizability certificates.",
+  "est_cost_next_term": "Far beyond 4 CPU-hours; a research project.",
+  "risks": "This is a famous hard problem: even the simple-arrangement realizability counts for 10 lines were a major effort, and non-simple ones are worse."
+ },
+ {
+  "id": "A060599",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(11)=58898534395717170440 (Scheucher, Jul 2023). Experts extended it recently (Bergold-Felsner-Scheucher 2025).",
+  "approach": "Rank-6 signotope counting by Scheucher-style dynamic programming / extension counting. a(12) grows as 2^Theta(n^5) and needs vastly more compute than a(11).",
+  "second_method": "SAT-based model counting (#SAT) of the signotope axioms, cross-checked on the small n.",
+  "est_cost_next_term": "Likely many CPU-months for a(12).",
+  "risks": "Domain experts did the recent heavy computation, and the growth is super-exponential. Not a good target."
+ },
+ {
+  "id": "A226356",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(12)=52997 (data n=0..12, added Jun 2013 by the author). No b-file and no later extension.",
+  "approach": "Write the group as the multiset of prime-power atoms p^e taken from the factorizations of 2..n. A representation is then a multiset partition of these atoms into blocks, with at most one atom per prime in each block. Count these by a memoized recursion: the block containing the largest remaining atom is chosen each time, with lexicographic tie-breaking among blocks that share the same largest atom. A quick Python prototype (/tmp/scr/a226356.py) reproduced all 13 known terms, a(0..12). It then gave a(13)=425540, a(14)=1900539 and a(15)=8177775 in about 1 s each. A C/C++ port with big counters should reach n of about 25-30 or more.",
+  "second_method": "Port the entry's own coarsening-poset algorithm to C: start from the finest decomposition, repeatedly merge coprime pairs, and deduplicate canonical multisets level by level, then count the distinct states. This is a different algorithm from the recursion. A third option is a Polya/symmetric-function coefficient extraction, giving multiset partitions with per-prime distinctness constraints.",
+  "est_cost_next_term": "Seconds for a(13)-a(15) in Python. Probably minutes to hours for n of about 25-30 in C. Memo size is the limiting factor.",
+  "risks": "The interpretation must match the definition. It reproduced all known terms, so the risk is low. Memory use grows for large n. Counts need big integers eventually."
+ },
+ {
+  "id": "A226594",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=724455 (data n=0..20; a(17)-a(20) from F. Chapoton, Mar 2020). No b-file.",
+  "approach": "The characteristic polynomial of a tree equals its matching polynomial. Generate all free trees with nauty gentreeg (or the WROM algorithm): 2.1M trees for n=21, 5.6M for n=22, 14.8M for n=23, 39.3M for n=24, 105M for n=25. For each tree, compute the matching numbers m_k with an O(n^2) rooted DP. Store the exact coefficient vectors (small integers) in a hash set, or sort-unique them on disk, and count the distinct ones.",
+  "second_method": "Compute the characteristic polynomial exactly with integer Faddeev-LeVerrier or Berkowitz on the adjacency matrix. Pair this with a different tree generator: your own canonical-level-sequence generator in place of gentreeg. Also check that the tree counts match A000055 and that the method reproduces a(1..20).",
+  "est_cost_next_term": "Under 1 minute for a(21)-a(22). Minutes for a(23)-a(24). Under an hour for a(25)-a(26).",
+  "risks": "Memory for tens of millions of distinct polynomials (use sort-unique on disk if needed). No other risks found."
+ },
+ {
+  "id": "A219906",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(7)=11729499 (data n=0..7; a(6)-a(7) from A. P. Heinz, Dec 2012). No b-file.",
+  "approach": "Use a DFS over straight-line programs without storing them. a(n+1) is the sum, over all programs of length n, of the number of distinct values in {i+j, i-j, i*j : i,j in the program}. Values can reach 2^(2^(n-1)), so use exact fixed-width multiprecision: 2^256 at n=9, so about 320-bit signed. Deduplicate per node with a sort or small hash. a(8) needs about 1.2e7 nodes x about 200 ops. a(9) needs about 6e8 nodes x about 250 ops, around 1e11-1e12 ops. That should fit in under an hour of C, sharded by prefix.",
+  "second_method": "An independent implementation using Python or GMP big integers (a port of Heinz's Maple definition) for a(8), plus a check that it reproduces a(0..7). For a(9), run two separate C codes, one with exact GMP and one with fixed-width integers, with different shard partitions.",
+  "est_cost_next_term": "a(8): minutes. a(9): about 0.5-2 CPU-hours sharded. a(10): probably beyond budget.",
+  "risks": "Must match the exact Borwein-Hobart definition (division is excluded; the Maple code uses +, -, *), including whether a repeated value counts as a new program; the Maple code allows it. Values overflow without multiprecision. Hashing modulo primes could undercount through collisions, so use exact values."
+ },
+ {
+  "id": "A227249",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(18)=5236785750 (a(11)-a(18) from Z. Seidov, Jul 2013). The entry notes a(19) > 10^10. No b-file and no later extension.",
+  "approach": "Sieve primes with primesieve or a custom segmented sieve up to about 1.1e12. Walk the composites with a running 128-bit sum S, and check for perfect powers incrementally by tracking r=floor(sqrt S), advancing r while (r+1)^2 <= S, with similar trackers for cubes and higher prime exponents. The expected number of hits grows like ln(N)/sqrt2, so a(19) is likely around 1e10-1e11. Scanning 1e12 composites at about 1-2 ns each takes well under an hour on one core, or less sharded by range. Shards start from a closed-form sum.",
+  "second_method": "For each candidate n with composite c_n, verify independently: S = c(c+1)/2 - 1 - (sum of primes <= c), using Kim Walisch's primesum, and n = c - 1 - pi(c), using primecount. Then confirm S is a perfect power with an exact integer root in PARI or GMP. For completeness of the range, run a second scan with a different prime source and a different square test (exact isqrt).",
+  "est_cost_next_term": "About 0.5-2 CPU-hours to scan to 1e12 composites. The term count is probabilistic: about 1-3 new terms are expected.",
+  "risks": "The next term could lie beyond the scanned range (logarithmic density). 128-bit overflow is not an issue up to about 1e18. Composites are indexed from 4, and 1 is excluded."
+ },
+ {
+  "id": "A219551",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(30) (data n=0..30; a(11)-a(30) from R. Israel, Mar 2017). No b-file.",
+  "approach": "Use the effective lower bound |2^x - 3^y| > 2^x e^{-x/10} for large x (Ellison 1971; the exact threshold for x must be checked in the source). This bounds x by about 25-40 for n up to 10^4-10^6, and y follows from x. Enumerate all (x,y) in that range exactly and tally |2^x - 3^y| <= N. This gives a provably complete table, e.g. a b-file to n=10^4, in seconds. Bennett 2003 (at most one solution except n=1,5,7,13,23) serves as a consistency check.",
+  "second_method": "For each n with a found solution, plus a sample of others, prove there are no further solutions independently with a modular sieve: for large x, 3^y is congruent to -+n mod 2^k, which fixes y mod 2^(k-2), and an auxiliary modulus then gives a contradiction (Stroeker-Tijdeman/Bennett style). Alternatively use a Baker-Davenport/LLL reduction of a linear form in log 2 and log 3.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "The completeness proof depends on citing the bound correctly: Ellison's exact statement and threshold must be checked. The new terms are mostly 0/1, so value depends on rigor rather than compute. The editors may want the reference given in the extension."
+ },
+ {
+  "id": "A220270",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(17)=67251395887426191 (a(12)-a(17) from H. Yamanouchi, Aug 2014). No b-file.",
+  "approach": "Per the Mathematica code, a number is biased if it is prime or if P(k) > 2*sqrt(k); the second case is equivalent to k = p*m with p prime and p > 4m. So the count of k < N is sum over m < sqrt(N)/2 of (pi((N-1)/m) - pi(4m)), plus small-prime corrections calibrated on small n. Use primecount for pi(N/m) with m <= M, about 1e5. For larger m, get pi(N/m) from one segmented primesieve pass up to N/M, about 1e13, recording counts at the sorted query points. The pi(4m) values come from the same sieve.",
+  "second_method": "Recompute with a different split point M and a different primecount algorithm (Gourdon vs. Deleglise-Rivat/LMO), with a Lucy_Hedgehog pi table as a third method for small N. Check that the method reproduces a(1..17) exactly. Brute-force counts with full factorization for N up to 1e8 test the boundary conventions.",
+  "est_cost_next_term": "a(18) (N=1e18): about 2-4 CPU-hours, so shard over GitHub Actions (primecount calls are easy to split by m; the sieve can be split by range). a(19) is probably 10x more.",
+  "risks": "Boundary conventions: whether 1, 2 and 3 count (the Mathematica code starts s=-2) and strict vs. non-strict inequality. Calibrate on known terms. The total is probably near the 4 h budget, so sharding is needed."
+ },
+ {
+  "id": "A218966",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(13)=4409 (data n=0..13, from the Naughton-Pfeiffer table-of-marks library, which covers S_n up to n=13). No extension.",
+  "approach": "Compute ConjugacyClassesSubgroups(SymmetricGroup(14)) in GAP (75154 classes) and count the representatives contained in A_14, or use Holt's Magma subgroup enumeration. GAP is not installed locally. GAP's full subgroup-class computation for S_14 is likely to take many hours and a lot of memory. Another route: (c_A + f)/2 from A_n-class data (A029726) together with S_n-invariance information, but that data is not available beyond the tomlib range either.",
+  "second_method": "Compute the S_n-classes of subgroups of A_n via A_n's subgroup classes and the fusion under the outer automorphism, and compare with filtering the S_n classes by even permutations.",
+  "est_cost_next_term": "Probably tens of CPU-hours or more in GAP for S_14. Uncertain.",
+  "risks": "The GAP subgroup lattice for S_14 may be infeasible in time or memory. Holt-style data (published counts for S_n up to n=18) may not record which classes lie in A_n."
+ },
+ {
+  "id": "A232014",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(5)=1 (data n=0..5). Havermann's table (n=0..100) lists a(6) and others as unknown-length evolutions.",
+  "approach": "Iterate A032445 (position of n in the digits of Pi). The open cases have trajectories whose values (positions) grow until the next string's first occurrence lies beyond the searched digits (2e9 or more). Settling them would need first-occurrence searches in more than 1e13-1e14 digits of Pi (terabytes), and the trajectory may simply keep escaping.",
+  "second_method": "Verify with two digit sources (e.g. a y-cruncher computation and the published digit sets) and an independent substring search.",
+  "est_cost_next_term": "Not bounded. Needs terabyte-scale Pi digits, and there is no guarantee of termination.",
+  "risks": "This is essentially a statistical escape problem: the expected first position of a k-digit string is about 10^k, so the values keep growing."
+ },
+ {
+  "id": "A232013",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(7)=10 (data n=0..7). a(8) is an unknown-length evolution in Havermann's table.",
+  "approach": "Same as A232014, using A176341 (with offset 0 positions). The open trajectory escapes beyond the available digits of Pi.",
+  "second_method": "Independent digit source and an independent search implementation.",
+  "est_cost_next_term": "Not bounded. Terabyte-scale Pi digits are needed.",
+  "risks": "Same escape problem as A232014."
+ },
+ {
+  "id": "A228412",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(7)=6 (data n=0..7). a(8) depends on the same open trajectory as A232013(8).",
+  "approach": "Iterate A176341 until a loop is reached. Blocked by the same unresolved trajectory, which needs searches far beyond the available digits of Pi.",
+  "second_method": "Independent digit source and an independent search implementation.",
+  "est_cost_next_term": "Not bounded.",
+  "risks": "Same escape problem as A232013/A232014."
+ },
+ {
+  "id": "A241208",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=12305028 (Resta 2014; Branicky 2021 comment). No b-file. A brute-force C search would reach about n=19.",
+  "approach": "Use the Knuth-Morris-Pratt palstar theorem: even palindromes factor uniquely into prime palstars (even palindromes with no proper nonempty even-palindrome prefix). Every factorization into even palindromes groups consecutive prime factors, and a group's concatenation is a palindrome iff its prime sequence is a palindromic word. So a string has a unique factorization iff its prime-factor word has no factor aa and no factor aba. Steps: (1) count c(m), the prime palstars of half-length m, by enumerating the 2^m palindromes and checking prefixes (m<=30 or so; can be done faster with a DP); (2) run a DP over (total half-length, length of last letter, length of second-to-last letter), with c(L)-[L==l1]-[L==l2] choices for the next letter. Quick check in Python reproduced a(1..10)=2,4,12,36,96,288,836,2412,7000,20404 exactly. Terms to n=30 or more are cheap (time is dominated by c(m)).",
+  "second_method": "Independent brute force in C: DFS over binary strings with an incremental prefix DP of factorization counts capped at 2, sharing work across prefixes. Use it for n=17..19 (about 2^37 nodes at n=19; shard over prefixes on GitHub Actions), and also reproduce n<=16.",
+  "est_cost_next_term": "Seconds to minutes for n=17..28 with the palstar DP; brute-force check about 1 CPU-min (n=17) to about 1 CPU-hour (n=19).",
+  "risks": "Relies on the KMP prime-palstar unique-factorization theorem (Knuth, Morris, Pratt 1977), but the theorem is classical and brute force cross-checks it. Must use exact big integers."
+ },
+ {
+  "id": "A249750",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(18) (Yamanouchi 2014); the entry was edited Nov 2025 with no new terms.",
+  "approach": "Primitive triples correspond to m>k>=1 with gcd 1, opposite parity, and perimeter 2m(m+k) < 10^n. Apply Moebius inversion over odd d: A(X) = sum over odd d of mu(d)*F(X, d^2), where F counts opposite-parity pairs with 2*d^2*m(m+k) < X. Each F has a closed form per m, giving an O(sqrt X) sum, or O(X^(1/3)) with floor-sum/hyperbola techniques. Use 128-bit integers. Python prototype reproduced a(1..9) exactly. C code reaches n=19..22 in minutes and n=23..24 with the sub-sqrt summation.",
+  "second_method": "Direct summation over m using a segmented sieve to factor m. For each m, count k <= min(m-1, X/(2m)-m) of opposite parity coprime to m by inclusion-exclusion over the odd prime divisors of m. Also check that a(n)/10^n converges to log(2)/pi^2.",
+  "est_cost_next_term": "Under 1 CPU-minute for n=19; about 10 CPU-minutes for n=20-21 with the O(sqrt X) method.",
+  "risks": "Overflow (needs __int128); strict versus non-strict inequality at the boundary; off-by-one in the parity count. Low risk overall."
+ },
+ {
+  "id": "A245264",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(20)=1642522; no b-file or extension.",
+  "approach": "BFS over Gaussian rationals stored projectively as (p:q) with p,q Gaussian integers. The maps are x+1 -> (p+q:q), i*x -> (ip:q), 1/x -> (q:p), and 1/0 is mapped to 0 as in the Mathematica code. Normalize by Gaussian gcd and unit. Coordinate heights grow at most exponentially in the depth, so int64/int128 suffices to depth about 30. Keep a hash set of all previously seen values. Growth is about 2.1x per generation: a(25) is about 7e7, and the cumulative set reaches memory limits (several GB) around n=26-27. A Python Fraction prototype reproduced 1,2,6,12,26,...,40802 (offset 1 as in the entry) in seconds.",
+  "second_method": "Independent Python implementation with exact Fraction (re, im) pairs, as in the prototype, compared up to n=22-23. The C++ projective Gaussian-integer version is primary for higher n.",
+  "est_cost_next_term": "Seconds to minutes for n=21-24; memory, not CPU, limits n>=26.",
+  "risks": "Offset/indexing ambiguity (the example says g(1)={1} while the Mathematica code starts from {0}); match the data exactly. Normalization bugs in the Gaussian gcd would merge or split classes, so cross-check against the Fraction implementation."
+ },
+ {
+  "id": "A242087",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(17)=522288944 (Havermann 2014). a(n)=A241810(2n+1), so A241810 may have more terms (not checked; the entry is not in the local cache).",
+  "approach": "The condition (sum of partial sums = 0) means sum_j p_j*(2n+1-j) = 0. So choose the position of the 0, then count the ways to split the remaining 2n weights into n plus and n minus signs with equal weighted sums. This is a knapsack DP over (count of plus signs, signed sum), or a polynomial product. Cost is O(n^4) or better, about n=100+ in seconds. Python prototype reproduced a(0..11)=1,0,6,6,36,88,376,1096,4476,14200,57284,190206.",
+  "second_method": "Generating-function method: coefficient extraction from prod_w (1 + y*q^w) using symmetric q-binomial identities, or brute-force enumeration via the Sage/Mathematica programs for n<=13. Also compare against A241810 terms if that entry has more.",
+  "est_cost_next_term": "Seconds.",
+  "risks": "A b-file for A241810 might already contain these values. That does not block adding terms here, but check A241810 first. Low technical risk."
+ },
+ {
+  "id": "A252746",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(23)=13588 (Karttunen 2015, PARI brute force over 2^n nodes per level). No b-file.",
+  "approach": "A node y at level n-1 of the A005940 tree contributes iff A003961(y) < 2y, i.e. sum_i e_i*log(p_{i+1}/p_i) < log 2 over the exponent vector e of y. The level of y equals sum(e) + (index of the largest prime) - 1. Enumerate exponent vectors with a pruned DFS on the partial sum of e_i*c_i < log 2. Cost is proportional to the output, about 1.7^n: a(40) is about 1e8, still cheap. Ties are impossible (odd versus even), so use high-precision logs with an exact big-integer comparison for near-ties. Python brute force over the tree reproduced a(0..20).",
+  "second_method": "Direct level-by-level tree brute force with exact integers (exponent vectors) in C for n up to about 32 (2^31 nodes), or GMP comparison of A003961(y) versus 2y for each enumerated y. The cross-check is independent of the log-sum enumeration.",
+  "est_cost_next_term": "Seconds for n=24-35; minutes for n of about 40.",
+  "risks": "The level formula and the tree orientation must exactly match the PARI code (verify against the 24 known terms). Floating-point near-ties need exact fallback comparisons."
+ },
+ {
+  "id": "A261994",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(12)=63461. No b-file, and web search found no published counts beyond n=12.",
+  "approach": "Lattices on n elements are exactly posets on n-2 elements that form a lattice once a bottom and top are added. Generate unlabeled posets with nauty's genposetg (Brinkmann-McKay, nauty 2.8+; not currently installed): 11 elements (46.7M posets) gives n=13, and 12 elements (1.1e9) gives n=14. Filter with fast bitset meet/join closure and a complement check (each x has y with meet=0 and join=1). n=15 needs 13-element posets (3.4e10), which needs sharding. A better route is a dedicated lattice generator (Heitzig-Reinhold-style canonical augmentation, or Jipsen-Lawless code), which only visits lattices (2.0M at n=13, 16.9M at n=14, 152M at n=15).",
+  "second_method": "Sanity-check that the total lattice counts match A006966 (262776, 2018305, 16873364, ...). Independently, generate lattices with a different algorithm (canonical augmentation versus poset filtering) or run SageMath LatticePoset.is_complemented on stratified samples or at n<=12.",
+  "est_cost_next_term": "n=13: minutes; n=14: about 1-2 CPU-hours via the poset route; n=15: about 10+ CPU-hours via posets, but under 1 hour with a direct lattice generator.",
+  "risks": "nauty/genposetg must be built. The poset route explodes quickly. Isomorphism must be handled correctly, since posets are generated unlabeled up to isomorphism; that is fine because the lattice/complement properties are isomorphism-invariant."
+ },
+ {
+  "id": "A291341",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(10)=3283444 (2017; the entry was edited Apr 2026 with no new term). No published n=11 value found.",
+  "approach": "Use geng to generate all 1,018,997,864 graphs on 11 vertices, sharded with res/mod across GitHub Actions. Solve Col (normal play; a player may not color a vertex adjacent to their own color) by memoized minimax over (A-mask, B-mask) bitsets, restricting the first move to one vertex per automorphism orbit. CGT simplification: Col values of uncolored graphs are 0 or *, and a disjoint union is a sum, so a disconnected graph is a first-player win iff an odd number of its components are *. Only connected graphs need solving; the rest follow by lookup.",
+  "second_method": "Recompute n<=10 to validate the rules. For n=11, derive the count of disconnected graphs from connected-component tables (Euler transform with a parity tag) and compare it with a direct solve on a random sample. Alternatively, write a second solver with different search (retrograde analysis versus alpha-beta).",
+  "est_cost_next_term": "Roughly 5-20 CPU-hours (1e9 graphs at about 10-50 us each). Fits only with roughly 20-40 GitHub Actions 30-minute shards.",
+  "risks": "Exceeds the 4 CPU-hour budget on one core. Per-graph game-solve time is uncertain. Rule semantics must match the Mathematica code; validate on n<=10."
+ },
+ {
+  "id": "A291342",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(10)=9081700677832 (2017).",
+  "approach": "Same Col computation as A291341 on n=11, but weight each first-player-win graph by 11!/|Aut(G)|. Get |Aut| from nauty, either inside a geng PRUNE hook or via the component approach. Best done jointly with A291341.",
+  "second_method": "Exponential formula: compute labeled connected first-player-win and second-player-win counts per size from connected graphs with automorphism orders, then combine labeled components with parity tracking (exp generating function with a Z2 tag). Compare with the direct weighted sum. Check consistency: the total over wins and losses equals 2^55.",
+  "est_cost_next_term": "Same as A291341 plus nauty automorphism overhead: about 10-25 CPU-hours, sharded.",
+  "risks": "Same budget overrun as A291341; needs the extra automorphism-group computation."
+ },
+ {
+  "id": "A272661",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(6)=758878 (Thornton 2019).",
+  "approach": "n=7 requires charpolys of 0-1 matrices up to simultaneous row/column permutation (and transpose): about 1.1e11 classes (loopy digraphs on 7 vertices). Generating them (nauty directg on loop-graphs) and hashing roughly 1e8 distinct integer polynomials is possible in principle but costs tens of CPU-hours plus multi-GB hash sets.",
+  "second_method": "Independent enumeration with a different orbit reduction (e.g., canonical by row-sorted Gray-code enumeration of 2^49 matrices with Faddeev-LeVerrier) on GitHub shards, merging the distinct-polynomial sets.",
+  "est_cost_next_term": "Tens of CPU-hours at minimum; the merge of distributed hash sets is nontrivial.",
+  "risks": "Far beyond budget; distinct-set counting across shards needs a global dedupe."
+ },
+ {
+  "id": "A272662",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(6)=131641 (Thornton 2019).",
+  "approach": "n=7: 2^49 sign matrices. Diagonal signature similarity (D A D), permutation similarity, transpose and negation reduce this to about 4e8 orbits, but orbit-representative generation for signed matrices under this group is nontrivial (switching classes of signed digraphs with loops). The naive normalization (first row +1) still leaves 2^43 matrices.",
+  "second_method": "Brute force over normalized matrices with sharding, comparing distinct-charpoly sets; or an orbit-based enumeration.",
+  "est_cost_next_term": "Likely tens to hundreds of CPU-hours without a clever orbit enumerator.",
+  "risks": "Hard symmetry-reduction implementation and global deduplication; poor return within budget."
+ },
+ {
+  "id": "A216062",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=15 (a(15)=81208), offset 1; no b-file and no %E extensions. Computed by Heinz in Maple in 2012 by enumerating trees.",
+  "approach": "DP over sets of distinct truncated Taylor vectors. Represent each tower f by its integer derivatives (f^(k)(1), k=0..9), stored as an EGF. Then g^h = exp(h*log g), where log and exp use integer binomial recurrences, so all arithmetic is exact. S_n is the union over i of {g^h : g in S_i, h in S_{n-i}}, deduplicated as tuples, and a(n) is the number of distinct 9th components. My quick Python prototype (/tmp/pt.py, K=8) reproduced A215971 up to n=11 (717, 1815) in 0.3 s. Set sizes grow about 2.5x per step, and the pair work is about n*|S_n|. For n=16..19, write it in C with exact 128-bit or GMP integers (or hashing mod two 61-bit primes plus exact recheck), or use PyPy.",
+  "second_method": "Brute force: enumerate all Catalan(n-1) parenthesizations directly (9.7M trees for n=16, 35M for n=17), evaluating each tree by memoised subtree vectors without set-merging. A second check is a CAS series computation (sympy/PARI) of x^...^x at x=1+h for a random sample of trees, to validate the derivative arithmetic.",
+  "est_cost_next_term": "n=16,17: seconds to minutes in Python. n=18-20: minutes in C.",
+  "risks": "Low. Overflow: the 9th derivatives grow large, so use big integers or a modular hash with exact verification. Count distinct values of the 9th coefficient only, not distinct whole vectors (at n=11 these differ: 1816 vs 1815)."
+ },
+ {
+  "id": "A215971",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=16 (a(16)=166010), offset 1; no b-file. Heinz, 2012.",
+  "approach": "Same EGF-vector set DP as A216062 with K=8. The prototype already matches a(1..11). The next terms (n=17,18,...) are cheap. Both sequences can be computed in one run, since the 9-vector contains the 8th derivative.",
+  "second_method": "Direct enumeration of all parenthesizations (Catalan(16)=35M trees for n=17) with memoised subtree vectors. Independent series evaluation of sample trees in sympy/PARI.",
+  "est_cost_next_term": "Minutes for n=17-19.",
+  "risks": "Low. Use exact integers. The distinct-vector set will be somewhat larger than the count of distinct values."
+ },
+ {
+  "id": "A216396",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=3363). No b-file or extensions. Last computed by PARI/Python brute force in 2012-2015.",
+  "approach": "Segmented sieve of sigma(k) in C over the range 2^(n-1)<k<2^n, using a smallest-prime-factor or multiplicative segmented sieve. Cheap prefilters: same number of decimal digits, and k \u2261 s(k) (mod 9). Then compare sorted-digit signatures (digit-count histograms). Computing n=28..33 (k<8.6e9) in one pass also yields A216393, A216395, A216392 and A216394 (with a phi sieve).",
+  "second_method": "Separate implementation, e.g. PARI/gp forstep with sigma(), or a sieve that factors with primesieve-generated primes, run on GitHub Actions shards. Verify every hit individually by factorization in sympy. Cross-check that A216393(n) equals the cumulative sum of A216396; this already holds for the known data (sum through 27 = 9674).",
+  "est_cost_next_term": "n=28-32: about 10-40 CPU-min total in C. n=33-34: a few CPU-hours (split into shards).",
+  "risks": "Endpoint convention: the PARI code includes k=2^(n-1) and 2^n, the Python code excludes them. They are essentially irrelevant but should be checked. Number-base and leading-zero edge cases. Memory: use segmented sieving."
+ },
+ {
+  "id": "A216395",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=3032). No b-file.",
+  "approach": "Same segmented sigma sieve as A216396, but compare k with sigma(k) instead of sigma(k)-k. Requires the same number of digits and sigma(k) \u2261 k (mod 9).",
+  "second_method": "Independent PARI/gp or sympy-based run on shards. Factorization check of each hit. Consistency with the cumulative A216392.",
+  "est_cost_next_term": "Minutes for n=28-32 (shared with the A216396 run).",
+  "risks": "Note a(1)=1, which counts k=1 despite the strict inequality. Endpoint convention."
+ },
+ {
+  "id": "A216394",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=4156). No b-file.",
+  "approach": "Segmented Euler phi sieve in C, comparing digit multisets of k and phi(k). Prefilter on same length and the mod-9 congruence.",
+  "second_method": "Independent implementation (PARI eulerphi on shards, or sympy totient for hit verification), plus a second sieve variant (linear sieve vs. prime-power multiplicative update).",
+  "est_cost_next_term": "Minutes for n=28-32. Hours for n=33-34.",
+  "risks": "Same a(1) and endpoint quirks as the sigma sequences."
+ },
+ {
+  "id": "A216393",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=9674). This is exactly the cumulative sum of A216396 (verified).",
+  "approach": "Cumulative sum of the new A216396 terms, which come from the same sieve run. Add k=1 and the endpoint cases if the PARI definition (k up to 2^n inclusive) requires it.",
+  "second_method": "Direct independent count over 1..2^n with a second implementation. Cross-check the cumulative identity.",
+  "est_cost_next_term": "Free given the A216396 run.",
+  "risks": "Inclusive-endpoint convention in the PARI definition (k<=2^n). Check whether any power of 2 qualifies."
+ },
+ {
+  "id": "A216392",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "n=27 (27 terms, offset 1; a(27)=8226).",
+  "approach": "Cumulative count of k<2^n with sigma(k) a permutation of the digits of k. This is the cumulative sum of A216395, from the same sieve run.",
+  "second_method": "Separate full-range count with an independent program. Check the cumulative identity against A216395.",
+  "est_cost_next_term": "Free given the A216395 run.",
+  "risks": "The offset and endpoint conventions differ slightly between the definitions. Verify that the cumulative identity holds for the known terms before publishing."
+ },
+ {
+  "id": "A218909",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "n=13 (offset 0, 14 terms; a(13)=762). From the GAP tomlib tables of marks, which only go up to S_13. A web search found no published S_14 value.",
+  "approach": "Combinatorial classification, no full subgroup lattice needed. S_n-conjugacy classes of abelian subgroups correspond bijectively to pairs (A, faithful A-set of size n) up to Aut(A). For abelian A, a faithful A-set is a multiset of subgroups H_i (orbits A/H_i, with fixed points as H=A) such that the H_i intersect trivially and the indices sum to n. So a(n) is a sum over abelian groups A that embed in S_n (|A| at most 2*3^4=162 for n=14) of the number of Aut(A)-orbits on such multisets. Implement in GAP (install via conda-forge/docker, or on GitHub Actions), using Aut(A) orbits or Burnside over conjugacy classes of Aut(A). Validate against n<=13 first.",
+  "second_method": "Different algorithm in GAP. Enumerate subgroups of the representatives of maximal abelian subgroup classes (or take the abelian subgroups of centralizers of elements), then fuse up to S_14-conjugacy with IsConjugate/orbit invariants. Alternatively, Burnside counting vs. explicit orbit enumeration of the multisets.",
+  "est_cost_next_term": "Minutes to about 1 hour in GAP for n=14 and n=15.",
+  "risks": "GAP is not installed locally. Aut(C3^4)=GL(4,3) and Aut(C2^k) are large, so use Burnside or orbit algorithms carefully. Must get the subtle bijection right (including fixed points), which is validated by reproducing n<=13. Holt computed all subgroup classes of S_n up to 18 in Magma, so the values might exist unpublished."
+ },
+ {
+  "id": "A218910",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "n=13 (offset 0; a(13)=4221). From tomlib (S_n, n<=13). No extension found.",
+  "approach": "GAP. A nilpotent subgroup is P2 x Q, where Q is odd-order nilpotent (a small set of classes in S_14: 3-, 5-, 7-, 11-, 13-parts) and P2 is a 2-subgroup of C(Q). For each class of Q, compute the classes of 2-subgroups of C_{S14}(Q) up to N(Q)-conjugacy (via SubgroupsSolvableGroup on a Sylow 2-subgroup of order <=2^11, with fusion). Alternatively, the faithful G-set/Aut(G) counting generalised to nilpotent groups. Validate on n<=13.",
+  "second_method": "Filter a full solvable-subgroup enumeration (see A218911) by IsNilpotent. Or use a different decomposition order: the 2-part first, then odd subgroups of centralizers.",
+  "est_cost_next_term": "Probably 1-4 CPU-hours in GAP for n=14, with uncertain fusion cost. Development effort is significant.",
+  "risks": "Fusion of 2-subgroup classes of the Sylow 2-subgroup (2^11) under S_14-conjugacy may be slow. Tricky bookkeeping of the N(Q) action. Holt's Magma data might already contain the values."
+ },
+ {
+  "id": "A218911",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "n=13 (offset 0; a(13)=18286). From tomlib, which stops at S_13. A full S_14 has 75154 subgroup classes (A000638), from Holt's Magma computation.",
+  "approach": "Enumerate subgroup classes of each maximal solvable subgroup class of S_14 (products of wreath products such as S4 wr S3, S4 x S4 x ..., AGL(1,p), etc.) with SubgroupsSolvableGroup. Then fuse the candidates up to S_14-conjugacy using invariants and IsConjugate. Alternatively, run GAP ConjugacyClassesSubgroups(SymmetricGroup(14)) and filter by IsSolvable; this likely takes days of CPU and huge memory.",
+  "second_method": "Independent cross-check: GAP full lattice vs. fusion of maximal-solvable sublattices. Or count by orders and compare with A000638 minus the non-solvable classes.",
+  "est_cost_next_term": "Likely well over 4 CPU-hours (fusing about 1e5-1e6 candidate subgroups up to S_14-conjugacy). Uncertain.",
+  "risks": "Fusion cost and memory are high. GAP's full lattice for S_14 is likely infeasible on our budget. Expert (Holt) data may exist unpublished. A low-return target."
+ },
+ {
+  "id": "A218935",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(13)=52 (offset 0, 14 terms). No b-file. All data comes from the Tomlib tables of marks, which stop at n=13. I found no later extension.",
+  "approach": "This one has a closed combinatorial form. In S_n, x^k has the same cycle type as x when gcd(k, ord x)=1, so each even cycle type gives one class of cyclic subgroups. The only extra case is a split A_n class (distinct odd parts, at most one fixed point). There the subgroup <x> gives two A_n classes only if every k coprime to L=lcm(parts) satisfies prod_i Jacobi(k/lambda_i)=+1. That sign is the parity of the permutation induced by x->x^k, by Zolotarev's lemma. A Python script (/tmp/cyc.py, partitions plus a Jacobi-symbol check) reproduces all 14 known terms exactly. It gives a(14..25) = 69, 90, 118, 151, 195, 248, 317, 400, 505, 633, 794, 986 in under a second. Hundreds of terms are cheap.",
+  "second_method": "Independent check in GAP for n up to about 30: take ConjugacyClasses(AlternatingGroup(n)), merge the class of x with the class of x^k for each k coprime to ord(x) (union-find over class reps), and count the merged blocks. The result is the number of A_n classes of cyclic subgroups. A brute-force Python check that canonicalizes subgroups is also possible for n up to about 9.",
+  "est_cost_next_term": "Under 1 second for n up to about 60 with the formula. The GAP check takes minutes for n up to 25.",
+  "risks": "The main risk is how the Jacobi criterion handles composite odd cycle lengths such as 9 and 15. The known data (n<=13) does not test those beyond a 9-cycle, so the GAP class-fusion check is essential for n>=15. Also make sure the A_n split criterion allows at most one fixed point."
+ },
+ {
+  "id": "A218934",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(13)=243 (offset 0). Data comes from Tomlib (n<=13). No b-file and no later extension found.",
+  "approach": "Restrict cyclic extension to abelian subgroups. Abelian groups are closed under subgroups, and every one has a subgroup of prime index, so start from the trivial group inside A_n. For each class rep U: compute N=N_{S_n}(U) by partition backtrack, take N-orbit reps of prime-order elements of C_{A_n}(U)... more simply, all x in N\u2229A_n with x^p in U and <U,x> abelian. Then dedupe <U,x> up to S_n conjugacy using invariants (orbit lengths, cycle-type multiset) and IsConjugate. Finally convert to A_n classes: a class splits in two exactly when N_{S_n}(H) <= A_n. Install GAP 4.16 (available in the pacman repos, or build from source in a user directory). The known terms n<=13 serve as a validation suite.",
+  "second_method": "A combinatorial count. An abelian H<=S_n is a subdirect product of regular abelian groups on its orbits. Equivalently it is an abstract abelian group A with a multiset of subgroups K_i (point stabilizers) such that the intersection of the K_i is trivial and the sum of [A:K_i] is n, counted up to Aut(A). Build explicit permutation reps from that and check the A_n splitting with Normalizer.",
+  "est_cost_next_term": "Minutes for n=14 and n=15 in GAP, likely under 1 CPU-hour for several more terms.",
+  "risks": "GAP is not installed yet (it is in the pacman repos). The A_n splitting criterion needs care. Deduplication via IsConjugate in S_n can be slow when there are many candidates, but the counts here are small (hundreds)."
+ },
+ {
+  "id": "A218936",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(13)=848 (offset 0). Data comes from Tomlib (n<=13). No b-file and no extension found.",
+  "approach": "Same cyclic-extension framework, restricted to nilpotent groups, which are closed under subgroups and have normal subgroups of prime index. Extend U by an element x in N_{A_n}(U) with x^p in U, keep <U,x> only if it is nilpotent, and fuse up to S_n conjugacy. Then double the classes with N_{S_n}(H) <= A_n. Expect a few thousand S_n classes at n=14. Validate against n<=13.",
+  "second_method": "A structural count: nilpotent = direct product of Sylow subgroups. Enumerate p-subgroup classes of S_n for each p via SubgroupsSolvableGroup on a Sylow p-subgroup, fused under S_n conjugacy. Then combine commuting p-parts with disjoint or compatible supports. Alternatively, enumerate subgroups of the maximal nilpotent subgroups of A_n and fuse them.",
+  "est_cost_next_term": "About 10-60 CPU-minutes for n=14 and n=15.",
+  "risks": "The number of 2-subgroup classes grows quickly, so S_n-conjugacy deduplication is the bottleneck and good invariants are needed. GAP has to be installed."
+ },
+ {
+  "id": "A218938",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(13)=2185 (offset 0). Data comes from Tomlib (n<=13). No extension found.",
+  "approach": "Cyclic extension restricted to supersolvable subgroups, starting from the trivial group, using elements of A_n. Supersolvable groups are subgroup-closed and every one has a normal subgroup of prime index, so the extension reaches all of them. Classes are kept up to S_n conjugacy, and those with N_{S_n}(H) <= A_n are doubled. Expect roughly 5-10k classes at n=14. Use GAP IsSupersolvableGroup and the partition-backtrack Normalizer/IsConjugate.",
+  "second_method": "Compute classes of maximal solvable subgroups of A_n (from solvable transitive groups via TransGrp, combined over orbit partitions). Run SubgroupsSolvableGroup on each, filter to supersolvable subgroups, and fuse up to conjugacy with canonical invariants plus IsConjugate. The totals for n<=13 must match Tomlib.",
+  "est_cost_next_term": "About 1-3 CPU-hours for n=14. n=15 probably fits in a few GitHub Actions shards.",
+  "risks": "Deduplication cost could exceed the estimate. GAP needs installing. A_n splitting must be handled correctly."
+ },
+ {
+  "id": "A218937",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(13)=3845 (offset 0). Data comes from Tomlib (n<=13). No extension found.",
+  "approach": "Cyclic extension over solvable subgroups. Every solvable group has a normal subgroup of prime index, and no perfect seeds are needed. Work inside A_n (extend only by even elements), keep classes up to S_n conjugacy, and double those with N_{S_n}(H) <= A_n. Expect roughly 10-15k classes at n=14. Validate the code on n<=13 against the data, and against the S_n solvable-class sequence.",
+  "second_method": "Use the maximal-solvable-subgroups decomposition: run SubgroupsSolvableGroup on each maximal solvable subgroup class of A_14, then fuse under S_14 conjugacy. This is an independent algorithm. Also check for consistency against A029726(14) minus the number of non-solvable classes, if that is known.",
+  "est_cost_next_term": "About 2-4 CPU-hours for n=14, which can be sharded by the order or orbit structure of the seed groups.",
+  "risks": "This is the largest family among the solvable-type sequences in this batch, so conjugacy-test cost may blow past 4 hours. GAP needs installing."
+ },
+ {
+  "id": "A218912",
+  "feasible": true,
+  "priority": 3,
+  "known_terms_through": "a(13)=11616 (offset 0). Data comes from Tomlib (n<=13). No extension found.",
+  "approach": "Supersolvable cyclic extension in S_14, with all elements allowed. Expect about 25-40k classes at n=14, given that n=12 has 6118 and n=13 has 11616. Each class needs one Normalizer computation in S_14 plus deduplication. The same run also gives A218938 if subgroups contained in A_n are tagged.",
+  "second_method": "Enumerate supersolvable subgroups of the maximal solvable subgroups of S_14 using SubgroupsSolvableGroup, then fuse under S_14 conjugacy. Cross-check the n<=13 values.",
+  "est_cost_next_term": "About 3-8 CPU-hours for n=14, which is borderline but can be sharded across Actions jobs by seed subtree.",
+  "risks": "Likely to exceed 4 hours on a single core. Memory use for storing tens of thousands of groups with invariants. GAP needs installing."
+ },
+ {
+  "id": "A218913",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(13)=268 (offset 0). Data comes from Tomlib (n<=13). No extension found.",
+  "approach": "This needs the set of orders of all subgroups of S_14, non-solvable ones included. A full GAP lattice of S_14 (75154 classes) is not realistic: A_14 has order about 4.4e10, well beyond Tomlib and the perfect-groups library. A partial route: get all solvable subgroup orders by cyclic extension. Then, for each of the 2592 divisors of 14! not yet realized, decide whether a non-solvable subgroup of that order exists. That needs hand-built perfect subgroups (A_k x A_m, PSL(2,q), M11, M12, ... on orbit decompositions) followed by cyclic extension from them.",
+  "second_method": "Recurse over maximal subgroups (intransitive S_k x S_{n-k}, imprimitive wreath products, primitive groups from PrimGrp), taking order sets of subdirect products via Goursat. Holt's Magma list of S_n subgroup classes for n<=18 would also settle it, if it can be obtained.",
+  "est_cost_next_term": "Likely well over 4 CPU-hours, plus a lot of engineering.",
+  "risks": "The non-solvable part is error-prone. A single missed order changes the term, and independent certification is hard without Magma or Holt's data."
+ },
+ {
+  "id": "A218914",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(13)=226 (offset 0). Data comes from Tomlib (n<=13). No extension found.",
+  "approach": "Same as A218913 but for subgroups contained in A_14: solvable orders by cyclic extension, plus non-solvable subgroups built from perfect seeds. No full lattice is available for A_14 and GAP cannot compute one in reasonable time.",
+  "second_method": "Recurse over maximal subgroups of A_14 with Goursat order sets, or use Holt's data if obtainable.",
+  "est_cost_next_term": "More than 4 CPU-hours, with heavy engineering.",
+  "risks": "Non-solvable subgroups are hard to cover completely, and any missed order gives a wrong term."
+ },
+ {
+  "id": "A218915",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(13)=1316 (offset 0). Defined as a(n) = A027423(n) - A218913(n), so it depends entirely on A218913.",
+  "approach": "Compute A218913(14) (see that entry). The number of divisors of 14! is trivial to compute. The difficulty is the same as for A218913.",
+  "second_method": "Same as for A218913.",
+  "est_cost_next_term": "More than 4 CPU-hours.",
+  "risks": "Same risks as A218913."
+ },
+ {
+  "id": "A218916",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(13)=1214 (offset 0). This equals d(n!/2) - A218914(n).",
+  "approach": "Compute A218914(14). The divisor count of 14!/2 is trivial. The difficulty is the same as for A218914.",
+  "second_method": "Same as for A218914.",
+  "est_cost_next_term": "More than 4 CPU-hours.",
+  "risks": "Same risks as A218914."
+ },
+ {
+  "id": "A215961",
+  "feasible": false,
+  "priority": 5,
+  "known_terms_through": "a(7)=621, i.e. b < 10^7. No b-file. Gallot and Mersenne Wiki GF-prime tables are older and partial, and no complete count to 10^8 was found.",
+  "approach": "a(8) needs every base b < 10^8 for b^8192+1, which are numbers of about 65,000 digits. Sieve with GFNSvCUDA or AthGFNSieve-style code (only primes p = 1 mod 16384 can divide), then run a PRP test on each survivor with genefer or PFGW, then prove primality. Roughly 6,000 primes are expected (0.00103*li(1e8)), which means about 10^5 to 10^6 survivors after a deep sieve.",
+  "second_method": "Run each PRP hit through PFGW or LLR with a different FFT, plus the Proth/Pepin-type test N-1 = b^8192 (fully factored, so the N-1 proof is trivial). For the count, compare against PrimeGrid or Kellen's GFN tables if they cover b < 10^8 for n=8192.",
+  "est_cost_next_term": "About 1 CPU-second or more per test times 10^5 to 10^6 candidates, which is tens to hundreds of CPU-hours. Far over budget without GPUs.",
+  "risks": "Heavy compute. Proving completeness (no missed b) needs a correct sieve. The term might already exist in GFN-hunter tables that we cannot easily verify."
+ },
+ {
+  "id": "A215796",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(16)=89644. No b-file and no extension notes. I reproduced a(1)..a(12) exactly in under 20 s with naive Python Fractions code. The distinct order-7 jet sets have sizes 1,1,2,4,9,20,48,115,284,696,1696,4064, growing about 2.4x per step.",
+  "approach": "Set dynamic programming over Taylor jets at x=1 (t = x-1, truncated at order 7). J(1) = {1+t}. J(n) = union over i of {exp(g*log f) : f in J(i), g in J(n-i)}. a(n) is the number of distinct 7th coefficients times 7!. The work is about the sum of |J(i)||J(n-i)|, which is about 4|J(n-1)| series ops. That is tiny: J(16) is about 1.5e5 and J(20) about 5e6. Implement in C++ with exact rationals (GMP mpq) or with integer derivative vectors via Faa di Bruno, hashed exactly. a(17) through a(20) or beyond should be reachable; memory, not CPU, is the limit.",
+  "second_method": "An independent implementation that represents jets as integer derivative vectors (d_k = k! c_k) computed with Bell-polynomial / Faa di Bruno formulas in PARI/GP. Separately, a multi-modular fingerprint pass (several 61-bit primes) to check set sizes. Check that it reproduces a(1)..a(16) and the lower-derivative sibling sequences.",
+  "est_cost_next_term": "Seconds to minutes in C++ for a(17) and a(18). Python with Fractions would take about 10-60 min per term near n=16-18.",
+  "risks": "Exact equality is needed: floating point is not allowed, and modular hashing alone could merge distinct jets. Rational coefficient growth is mild at order 7. Memory for J(n) beyond about n=22."
+ },
+ {
+  "id": "A210322",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(22)=2082436 (a(17)-a(22) by Branicky, 2021, with brute-force Python). No b-file.",
+  "approach": "Exhaustive search over the 2^n binary words in C, with bitset or packed-word string comparisons. For each word, try all C(n-1,4) 5-splits and all 119 non-identity permutations, with early exit on success or on the first failing permutation. Pruning: only words whose first letter is minimal can qualify, and any equal factors make the split fail at once. Split the word space across shards.",
+  "second_method": "An independent implementation (for example Rust, or C with a different loop order: permutation-major and precomputed suffix comparisons). Reproduce the per-word 'number of ways divided' distribution. Cross-check small n against the Python in the entry.",
+  "est_cost_next_term": "n=23: 8.4e6 words x 7315 splits, about 1e11 cheap ops in the worst case, so minutes. n=24-26 would take under an hour each.",
+  "risks": "Low risk. The exact comparison semantics must be followed: strictly less than every other permutation string, including permutations of equal factors."
+ },
+ {
+  "id": "A210324",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(18)=322683051 (a(14)-a(18) by Branicky, 2021). No b-file.",
+  "approach": "Brute force over 3^n words in C. For each word, check the n^2/2 splits X|Y|Z against the 5 permutations with early exit. About 83% of words are 3-divided, so most words exit early. Shard by prefix.",
+  "second_method": "A separate implementation in another language that also outputs the 'number of ways' distribution, matching Mathar's triangle rows for small n. Also check the binary sibling A210109 with the same code.",
+  "est_cost_next_term": "a(19): 1.16e9 words x about 100-300 ns each, roughly 2-6 CPU-min. a(20) and a(21) would take tens of minutes to a few hours, shardable.",
+  "risks": "Low risk. Integer overflow is not an issue."
+ },
+ {
+  "id": "A210325",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(17)=84311895 (Branicky, 2021). No b-file.",
+  "approach": "Brute force over 3^n words in C with 4-splits (C(n-1,3) of them) and 23 permutations, early exit, sharded by prefix.",
+  "second_method": "An independent implementation (different language and loop order) plus a match of the refined 'k ways' distribution with Mathar's table rows.",
+  "est_cost_next_term": "a(18): 3.9e8 words x up to 680 splits, roughly 10-60 CPU-min. a(19) would take a few CPU-hours via shards.",
+  "risks": "Low risk."
+ },
+ {
+  "id": "A210326",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(15)=4916112 (a(14)-a(15) by Branicky, 2021). No b-file.",
+  "approach": "Brute force over 3^n words in C with 5-splits (C(n-1,4)) and 119 permutations, early exit, sharded.",
+  "second_method": "An independent implementation in another language. Check the refined distribution against Mathar's rows.",
+  "est_cost_next_term": "a(16): 4.3e7 words x 1365 splits, about 1e11 ops, which is about 10-30 CPU-min. a(17) would be about 1-3 CPU-hours.",
+  "risks": "Low risk. Only about 34% of words are 5-divided, so most words need a full scan."
+ },
+ {
+  "id": "A208952",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=60. No b-file and no extensions since 2012. I reproduced a(1)..a(8) with a Python monotone-chain hull in seconds. A web search found no other extension.",
+  "approach": "Enumerate all n! permutations (Heap's algorithm in C) and compute twice the hull area with integer monotone-chain (x is already sorted). Store areas in a bitset of size 2(n-1)^2. Reduce work by the 8-fold dihedral symmetry of the square, and prune: hull area depends only on extreme points, and once every achievable area is seen, work goes to proving the missing ones. Shard by prefix.",
+  "second_method": "An independent implementation with a different hull algorithm (gift wrapping or scipy ConvexHull for n<=10). For larger n, find a witness permutation for each claimed area, and do a separate exhaustive search restricted to the 'missing' areas, using only the upper and lower envelopes of extreme points.",
+  "est_cost_next_term": "n=9-12 take seconds to minutes. n=13 (6.2e9 perms) takes about 10 min. n=14 takes a few CPU-hours, or under 1 hour with symmetry.",
+  "risks": "Very low. Use exact integer doubled areas."
+ },
+ {
+  "id": "A208356",
+  "feasible": true,
+  "priority": 1,
+  "known_terms_through": "a(8)=8950176. No b-file. A web search found nothing beyond the Bina thesis terms (n<=7) and a(8).",
+  "approach": "Characterization, verified against a(1)..a(6) by labeled brute force: G is star-like iff some maximal clique K contains every vertex that lies in at least 2 maximal cliques. That condition implies chordality. Method A: build nauty from source (it is not installed), enumerate unlabeled chordal graphs with geng (chordal filter -T in nauty 2.7+, or filter geng output), test the criterion, and sum n!/|Aut|. There are 14524, 126758 and 1.39e6 unlabeled chordal graphs on 9, 10 and 11 vertices, so a(9)..a(11) and probably a(12) are cheap. Method B, labeled structure counting: G is a clique K plus disjoint private clique blocks B_i, each fully joined to a proper subset S_i of K. Count (K, block partition, S_i) tuples weighted by 1/(number of valid centers K), which gives an exact formula or EGF.",
+  "second_method": "Method B (exact labeled combinatorial counting with inclusion-exclusion over possible centers) as an independent check of method A (nauty orbit enumeration). Both must reproduce 1, 2, 8, 61, 762, 13204, 300155, 8950176.",
+  "est_cost_next_term": "a(9) and a(10) take seconds to minutes with geng. a(11) and a(12) take minutes to about an hour.",
+  "risks": "Disconnected graphs count, so empty separators are allowed. This is consistent with a(2)=2 and a(4)=61 (all labeled chordal graphs on 4 vertices). The checks confirm the definition. A nauty build is needed."
+ },
+ {
+  "id": "A208125",
+  "feasible": false,
+  "priority": 4,
+  "known_terms_through": "a(19)=146337733, from the Dearden-Iiams-Metzger papers (Mathematica DP, 2011-2013). No b-file.",
+  "approach": "Row n depends on b mod L(n) = lcm(1..n) and is a function of k mod L(n). L(19) = L(20) is about 2.3e8, so a naive comparison is 2.3e8 b-classes x 2.3e8-length rows, which is infeasible. Partition refinement only gives an upper bound: identical row n plus the same b mod (n+1) gives identical row n+1, but distinct classes can merge. Random-k fingerprints give a rigorous lower bound but not equality without a structural proof.",
+  "second_method": "Bracket the answer with an upper bound (refinement) and a lower bound (fingerprints at sampled k). Reproduce a(1)..a(19) with the papers' DP.",
+  "est_cost_next_term": "Unknown. Probably far over 4 CPU-hours without a new structural insight into when two rows coincide. Memory for about 2e8 classes is also an issue.",
+  "risks": "Rigorous equality of rows is hard. Fingerprint collisions are possible. The definition is subtle (transposition note by Hadjicostas)."
+ },
+ {
+  "id": "A204821",
+  "feasible": true,
+  "priority": 2,
+  "known_terms_through": "a(8)=18019017 (Hardin, 2012). No b-file. I reproduced a(1)..a(5) = 1, 3, 27, 293, 3605 by brute force over unordered quadruples.",
+  "approach": "Vertex-by-vertex extension backtracking in C. For each valid (n-1)x(n-1) matrix, backtrack over the new column c in {-1,0,1}^(n-1) and check the quartic condition for each triple as soon as its three entries are set. Count the leaves for the final column without materializing them. Ratios of about 18-20 give a(9) around 3.5e8 and a(10) around 7e9. Optional speedup: the condition is invariant under switching a_ij -> s_i s_j a_ij and under S_n, so count orbits with nauty-style canonical forms and weight by orbit size.",
+  "second_method": "Model counting: encode n=9 as CNF (two booleans per entry) and count with a #SAT solver (d4, sharpSAT-TD, or ganak). Alternatively, a symmetry-reduced orbit count (switching and permutation classes x orbit sizes) cross-checked against the direct count.",
+  "est_cost_next_term": "a(9): minutes (1.8e7 bases x small extension trees). a(10): about 1-5 CPU-hours direct, shardable by base matrix. Much less with symmetry reduction.",
+  "risks": "The orientation of the a_zx term matters (A204809 is the variant). My check matched the entry, so the interpretation is confirmed. a(10) may exceed the budget without symmetry reduction."
+ }
+]

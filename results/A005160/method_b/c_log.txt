@@ -1,0 +1,69 @@
+# n=1 peak_states=0
+# n=2 peak_states=0
+# n=3 peak_states=2
+# n=4 peak_states=3
+# n=5 peak_states=4
+# n=6 peak_states=5
+# n=7 peak_states=7
+# n=8 peak_states=11
+# n=9 peak_states=16
+# n=10 peak_states=22
+# n=11 peak_states=29
+# n=12 peak_states=43
+# n=13 peak_states=65
+# n=14 peak_states=94
+# n=15 peak_states=131
+# n=16 peak_states=177
+# n=17 peak_states=263
+# n=18 peak_states=394
+# n=19 peak_states=571
+# n=20 peak_states=804
+# n=21 peak_states=1104
+# n=22 peak_states=1632
+# n=23 peak_states=2436
+# n=24 peak_states=3540
+# n=25 peak_states=5023
+# n=26 peak_states=6977
+# n=27 peak_states=10248
+# n=28 peak_states=15271
+# n=29 peak_states=22248
+# n=30 peak_states=31756
+# n=31 peak_states=44493
+# n=32 peak_states=64945
+# n=33 peak_states=96701
+# n=34 peak_states=141194
+n=34 3s
+# n=35 peak_states=202488
+n=35 4s
+# n=36 peak_states=285636
+n=36 5s
+# n=37 peak_states=414546
+n=37 9s
+# n=38 peak_states=617034
+n=38 13s
+# n=39 peak_states=902670
+n=39 20s
+# n=40 peak_states=1299522
+n=40 32s
+# n=41 peak_states=1843224
+n=41 57s
+# n=42 peak_states=2661290
+n=42 95s
+# n=43 peak_states=3960812
+n=43 132s
+# n=44 peak_states=5804036
+n=44 218s
+# n=45 peak_states=8382575
+n=45 299s
+# n=46 peak_states=11943729
+n=46 283s
+# n=47 peak_states=17164964
+n=47 340s
+# n=48 peak_states=25547539
+n=48 780s
+# n=49 peak_states=37491268
+n=49 1425s
+terminate called after throwing an instance of 'std::bad_alloc'
+  what():  std::bad_alloc
+timeout: the monitored command dumped core
+n=50 FAILED/TIMEOUT rc=134

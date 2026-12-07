@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use these terms or programs, please cite this repository."
+title: "oeis-extend: independently verified new terms for OEIS sequences"
+authors:
+  - name: "oeis-extend contributors"
+repository-code: "https://github.com/Frostbyrne/oeis-extend"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-07"
+keywords: [OEIS, integer sequences, enumeration, combinatorics, computational mathematics]
