@@ -5,6 +5,6 @@ authors:
   - name: "oeis-extend contributors"
 repository-code: "https://github.com/Frostbyrne/oeis-extend"
 license: MIT
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-07"
 keywords: [OEIS, integer sequences, enumeration, combinatorics, computational mathematics]

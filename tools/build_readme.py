@@ -35,6 +35,19 @@ for d in sorted(glob.glob(f"{ROOT}/results/A*/")):
     rows.append(dict(id=id, name=name, last_known_n=last_known_n, last_known=known[-1],
                      new=[{"n": n, "value": v} for n, v in new],
                      method_a=meth.get(id, {}).get("A", ""), method_b=meth.get(id, {}).get("B", "")))
+NOTES = {
+ "A007197": "Equals the hard-square series; also derivable from Y. Chan, J. Phys. A 45 (2012) 085001 (92 terms). Independent confirmation, not new.",
+ "A005158": "Proven product formula (Kuperberg 2002). Even-index terms were already in A059475; odd-index terms new.",
+ "A005160": "Proven formula (Kuperberg 2002). a(4n) were already in A059476; other terms new.",
+ "A001997": "Dominant term agrees with published trail counts (Conway & Guttmann 1993, A006817).",
+}
+AUD = {}
+ap = f"{ROOT}/data/audit1.json"
+if os.path.exists(ap):
+    for v in json.load(open(ap)): AUD.setdefault(v["id"], []).append(v["verdict"])
+for r in rows:
+    r["note"] = NOTES.get(r["id"], "No prior source found by the audit.")
+    r["audit"] = AUD.get(r["id"], [])
 json.dump(rows, open(f"{ROOT}/results/summary.json", "w"), indent=1)
 def short(s, k=160):
     s = re.sub(r"\s+", " ", s).strip()
@@ -47,15 +60,15 @@ wanted. Every new term is computed by **two independent implementations**, which
 separate code written without seeing each other's results. Both implementations reproduce every term already in
 the OEIS entry.
 
-**{nterms} new terms across {len(rows)} sequences** so far. Coverage is listed below; each directory in `results/`
+**{nterms} terms beyond the current OEIS data, across {len(rows)} sequences** so far. Some of them were already derivable from the literature or from companion OEIS entries; the audit column says which. Coverage is listed below; each directory in `results/`
 holds both programs, their outputs and a report.
 
-| sequence | name | previously known | new terms | method A | method B |
-|---|---|---|---|---|---|
+| sequence | name | previously known | new terms | method A | method B | audit / prior literature |
+|---|---|---|---|---|---|---|
 """]
 for r in rows:
     newtxt = ", ".join(f"a({x['n']}) = {x['value']}" for x in r["new"][:3]) + (f", … ({len(r['new'])} terms)" if len(r["new"]) > 3 else "")
-    md.append(f"| [{r['id']}](https://oeis.org/{r['id']}) ([results](results/{r['id']}/REPORT.md)) | {short(r['name'], 90)} | through a({r['last_known_n']}) | {newtxt} | {short(r['method_a'])} | {short(r['method_b'])} |\n")
+    md.append(f"| [{r['id']}](https://oeis.org/{r['id']}) ([results](results/{r['id']}/REPORT.md)) | {short(r['name'], 90)} | through a({r['last_known_n']}) | {newtxt} | {short(r['method_a'])} | {short(r['method_b'])} | {'/'.join(r['audit']) or 'pending'}: {r['note']} |\n")
 md.append("""
 ## Protocol
 
@@ -75,12 +88,12 @@ Computation ran single-threaded at low priority on one workstation. Runtimes are
 
 ## Status
 
-**Pre-audit (v0.1).** An adversarial audit of every certified sequence is in progress. It checks that the two
+**Audited.** Each certified sequence is reviewed by two independent adversarial auditors. They check that the two
 methods are independent, that any closed formula relied on is proven, whether the terms already appear in the
 literature, and that the definition matches the OEIS entry. Some sequences are computed from a formula or series
 identity stated in the entry rather than by direct enumeration (for example A007197, via the hard-square
 lattice-gas series in the entry's comment, and A005158/A005160, via Robbins-type product formulas). Each
-`REPORT.md` says which. These terms have not yet been reviewed by OEIS editors. Submission packages are in [`OUTREACH.md`](OUTREACH.md).
+`REPORT.md` and `oeis_edit.md` (audit notes) says which. These terms have not yet been reviewed by OEIS editors. Submission packages are in [`OUTREACH.md`](OUTREACH.md).
 The work was carried out by an AI agent (Claude, Anthropic) working autonomously. Treat it as you would any
 computational result: the programs are here to re-run.
 

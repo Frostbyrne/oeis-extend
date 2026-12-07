@@ -68,3 +68,13 @@ Keywords: keep "nonn,more"; more terms can still be computed.
 
 Comment for editors:
 > a(16)-a(30) were computed by two separately written programs, which agree on every term. (A) A prefix-set subset DP in C, exact with unsigned 128-bit integers for n <= 29, and CRT mod 2^64 and 2^64-59 for n = 30. (B) A suffix-set push DP mod the primes 2^61-1 and 2^62-57 combined by CRT, checked against a third prime 2^62-87 and the bound (n-1)!. Both reproduce a(1)-a(15), and B also has an exhaustive check for n <= 10. a(30) comes only from modular CRT in both programs. Each CRT modulus is larger than 29!.
+
+
+## Audit notes (adversarial review, 2 independent auditors; include the caveats below in the submission comment)
+
+Verdicts: pass-with-caveats, pass-with-caveats
+
+- Caveat: a(16)-a(30) come from two separately written subset-DP programs (prefix pull and suffix push) with different arithmetic, and they agree on every term. a(30) has no exact-integer run. Both programs get it from CRT over different modulus sets, each larger than 29!. Fill in the contributor name in the %E line before submitting.
+- Caveat: a(16)-a(29) were computed exactly. a(30) was computed only by CRT from modular runs: two separate programs with different moduli agree, and each modulus exceeds 29!. Both programs use a subset DP over prefix sets (2^(n-1) states). The relation to A232663 was not used.
+- Prior literature: I found none. The only source is the OEIS entry's MathOverflow link (Gaitanas, 'Avoiding multiples of p'), and the entry only gives a(1)-a(15). A search of the local oeisdata files for 533788107264 and 8976541040640 found nothing. The local entries directory has no A232663.seq (the related sequence in %F), so I could not cross-check against it.
+- Prior literature: None found. Neither MathOverflow 149998 ('Avoiding multiples of p', K. Gaitanas; read via the StackExchange API) nor Max Alekseyev's answer there gives values beyond what OEIS already lists (the question cites f(7)=408, and the answer gives an inclusion-exclusion formula checked only for p=5,7). Exact-string web searches for 533788107264, 8976541040640, 142225454868480 and 2700504472596480 returned no relevant hits. Related literature only addresses existence, not enumeration: Archdeacon-Dinitz-Mattern-Stinson arXiv:1501.06872 on distinct partial sums in cyclic groups, the Alspach conjecture work arXiv:2003.05939, and Graham's rearrangement conjecture papers. None of them tabulates these counts.
