@@ -1,5 +1,7 @@
 # oeis-extend: certified new terms for OEIS sequences
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25011736.svg)](https://doi.org/10.5281/zenodo.25011736)
+
 New terms for [OEIS](https://oeis.org) sequences whose entries carry the keyword **more**, meaning more terms are
 wanted. Every new term is computed by **two independent implementations**, which use different algorithms and
 separate code written without seeing each other's results. Both implementations reproduce every term already in
